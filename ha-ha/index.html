@@ -2048,6 +2048,7 @@
     font-family:var(--font-body); font-size:12.5px; color:#7d5d13; line-height:1.2;
   }
   #fpMigBar .fpMigTxt{opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  #fpMigBar .fpMigGo span{font-family:"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); margin-right:1px}
   #fpMigBar .fpMigGo{
     flex:0 0 auto; border:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:13px;
     color:#6b4a00; padding:8px 14px; border-radius:999px;
@@ -2074,6 +2075,8 @@
     box-shadow:0 0 0 2px #d9edfd inset, 0 1px 0 #fff inset, 0 20px 44px rgba(30,70,110,.3);
   }
   .fpMigHead{font-family:var(--font-title); font-size:23px; color:#1b5388; letter-spacing:-.5px}
+  /* Jua 부분집합에는 이모지가 없어 제목 글꼴로는 네모가 나온다 → 이모지만 본문 글꼴로 */
+  .fpMigHead .fpMigE{font-family:"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); margin-right:2px}
   .fpMigX{
     position:absolute; right:12px; top:12px; width:34px; height:34px; border:none; border-radius:50%;
     background:#eef8ff; color:#5c87ab; font-size:15px; cursor:pointer;
@@ -2110,13 +2113,13 @@
 
 <div id="fpMigBar" role="region" aria-label="예전 데이터 불러오기">
   <span class="fpMigTxt">예전 앱 데이터를 옮기는 중이에요</span>
-  <button type="button" class="fpMigGo" id="fpMigOpen">📦 예전 데이터 불러오기</button>
+  <button type="button" class="fpMigGo" id="fpMigOpen"><span>📦</span> 예전 데이터 불러오기</button>
   <button type="button" class="fpMigHide" id="fpMigHide" aria-label="이 안내 숨기기">✕</button>
 </div>
 
 <div id="fpMigOverlay" hidden>
   <div class="fpMigSheet" role="dialog" aria-modal="true" aria-labelledby="fpMigTitle">
-    <div class="fpMigHead" id="fpMigTitle">📦 예전 데이터 불러오기</div>
+    <div class="fpMigHead" id="fpMigTitle"><span class="fpMigE">📦</span>예전 데이터 불러오기</div>
     <button type="button" class="fpMigX" id="fpMigClose" aria-label="닫기">✕</button>
     <p class="fpMigLead">
       예전 앱에서 <b>[기존 데이터 복사하기]</b>로 복사한 내용을 아래 칸에 <b>붙여넣어</b> 주세요.
