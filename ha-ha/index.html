@@ -2142,5 +2142,403 @@
   } else { wire(); boot(); }
 })();
 </script>
+<!-- ==== 임시 배너: 사파리로 데이터 옮기기 (safari_move_banner.py 가 넣음 / --remove 로 제거) ==== -->
+<style id="fpSmStyle">
+  /* 상단 임시 바가 들어오면 본문을 그만큼 아래로 내린다 (바 높이는 JS 가 재서 --fpSmBarH 에 넣는다) */
+  html.fpSmHasBar #app{padding-top:calc(var(--fpSmBarH, 54px) + 8px)}
+
+  #fpSmBar{
+    position:fixed; inset:0 0 auto 0; z-index:50;
+    display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:center;
+    padding:calc(6px + env(safe-area-inset-top, 0px)) 44px 6px;
+    background:linear-gradient(180deg,#fff8e2,#ffefc4);
+    box-shadow:0 0 0 1px #f3e0ac inset, 0 4px 14px rgba(165,125,20,.16);
+    font-family:var(--font-body); font-size:12.5px; color:#7d5d13; line-height:1.2;
+  }
+  #fpSmBar .fpSmBtn{
+    flex:0 1 auto; min-width:0; border:none; cursor:pointer; font-family:inherit; font-weight:800;
+    font-size:13px; padding:8px 13px; border-radius:999px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  #fpSmBar .fpSmBtn span{font-family:"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); margin-right:3px}
+  #fpSmBar .fpSmCopyBtn{
+    color:#6b4a00; background:linear-gradient(180deg,#ffd75e,#f5b41f);
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 3px 8px rgba(210,150,0,.3);
+  }
+  #fpSmBar .fpSmPasteBtn{
+    color:#4a3a12; background:linear-gradient(180deg,#fffdf6,#fff2d2);
+    box-shadow:0 0 0 1.5px #efdcaa inset, 0 2px 6px rgba(210,150,0,.14);
+  }
+  #fpSmBar .fpSmBtn:active{transform:translateY(1px)}
+  #fpSmBar .fpSmBtn[disabled]{opacity:.6}
+  #fpSmBar .fpSmHide{
+    position:absolute; right:5px; top:calc(2px + env(safe-area-inset-top, 0px));
+    width:34px; height:30px; border:none; background:none; cursor:pointer;
+    color:#b0904a; font-size:15px; line-height:1; padding:0;
+  }
+
+  /* 하단 알림 */
+  #fpSmToast{
+    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+    z-index:95; max-width:min(560px, calc(100% - 28px));
+    padding:12px 16px; border-radius:16px;
+    background:rgba(27,83,136,.95); color:#fff; font-family:var(--font-body); font-size:13.5px; line-height:1.45;
+    box-shadow:0 10px 26px rgba(20,60,100,.32); text-align:center; word-break:keep-all;
+  }
+  #fpSmToast[hidden]{display:none}
+
+  /* 모달 공통 */
+  #fpSmOverlay{
+    position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+    padding:16px; background:rgba(35,64,95,.42); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+  }
+  #fpSmOverlay[hidden]{display:none}
+  .fpSmSheet{
+    position:relative; width:min(600px,100%); max-height:min(88vh,760px); overflow:auto;
+    border-radius:26px; padding:22px 20px 18px; color:var(--ink); font-family:var(--font-body);
+    background:linear-gradient(180deg,#ffffff,#f4fbff);
+    box-shadow:0 0 0 2px #d9edfd inset, 0 1px 0 #fff inset, 0 20px 44px rgba(30,70,110,.3);
+  }
+  .fpSmHead{font-family:var(--font-title); font-size:23px; color:#1b5388; letter-spacing:-.5px}
+  /* Jua 부분집합에는 이모지가 없어 제목 글꼴로는 네모가 나온다 → 이모지만 본문 글꼴로 */
+  .fpSmHead .fpSmE{font-family:"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); margin-right:2px}
+  .fpSmX{
+    position:absolute; right:12px; top:12px; width:34px; height:34px; border:none; border-radius:50%;
+    background:#eef8ff; color:#5c87ab; font-size:15px; cursor:pointer;
+    box-shadow:0 0 0 1.5px #dceffb inset;
+  }
+  .fpSmLead{margin:8px 0 12px; font-size:14px; color:#63798f; line-height:1.55}
+  .fpSmLead b{color:#3c5876}
+  .fpSmInput{
+    width:100%; height:150px; resize:vertical; border-radius:16px; border:2px solid #dcefff; background:#fff;
+    padding:11px 12px; font-size:16px; line-height:1.4; color:#43607a; outline:none;
+    font-family:ui-monospace, Menlo, SFMono-Regular, monospace; -webkit-text-size-adjust:100%;
+  }
+  .fpSmInput:focus{border-color:#8fc8f2}
+  .fpSmStat{margin-top:9px; font-size:13px; color:#68809a}
+  .fpSmStat b{color:#2f7fc4}
+  .fpSmWarn{margin-top:6px; font-size:12.5px; color:#a1802c}
+  .fpSmErr{
+    margin-top:10px; font-size:13.5px; line-height:1.5; color:#a1382f; background:#fdeeea;
+    border-radius:13px; padding:10px 12px; word-break:keep-all;
+  }
+  .fpSmErr[hidden]{display:none}
+  .fpSmOk{margin-top:10px; font-size:13.5px; color:#1f6b46; background:#eafaf0; border-radius:13px; padding:10px 12px}
+  .fpSmOk[hidden]{display:none}
+  .fpSmFoot{display:flex; gap:9px; margin-top:16px}
+  .fpSmFoot button{
+    flex:1; border:none; cursor:pointer; font-family:inherit; font-size:16px; font-weight:800;
+    padding:14px 8px; border-radius:16px;
+  }
+  .fpSmGhost{background:#eef6fc; color:#57799a; box-shadow:0 0 0 1.5px #dbe9f4 inset}
+  .fpSmPrimary{background:linear-gradient(180deg,#8fd0f9,#4aa3e6); color:#fff;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 8px 16px rgba(60,140,210,.3)}
+  .fpSmPrimary:disabled{background:linear-gradient(180deg,#dfe8ef,#c9d6e0); box-shadow:none; color:#f7fbfe}
+</style>
+
+<div id="fpSmBar" role="region" aria-label="사파리로 데이터 옮기기">
+  <button type="button" class="fpSmBtn fpSmCopyBtn" id="fpSmCopy"><span>📋</span>현재 데이터 복사하기</button>
+  <button type="button" class="fpSmBtn fpSmPasteBtn" id="fpSmPaste"><span>📥</span>데이터 붙여넣기</button>
+  <button type="button" class="fpSmHide" id="fpSmHide" aria-label="이 안내 숨기기">✕</button>
+</div>
+
+<div id="fpSmToast" role="status" aria-live="polite" hidden></div>
+
+<!-- 붙여넣기 모달 -->
+<div id="fpSmOverlay" hidden>
+  <div class="fpSmSheet" role="dialog" aria-modal="true" aria-labelledby="fpSmTitle">
+    <div class="fpSmHead" id="fpSmTitle"><span class="fpSmE">📥</span>데이터 붙여넣기</div>
+    <button type="button" class="fpSmX" id="fpSmClose" aria-label="닫기">✕</button>
+    <p class="fpSmLead">
+      홈 화면 아이콘에서 <b>[📋 현재 데이터 복사하기]</b>로 복사한 내용을 아래 칸에 <b>붙여넣어</b> 주세요.
+      (칸을 길게 눌러 <b>붙여넣기</b>)
+    </p>
+    <textarea id="fpSmInput" class="fpSmInput" spellcheck="false" autocapitalize="off" autocorrect="off"
+              autocomplete="off" placeholder='예: {"fp.m.hali.mon":"{\"pokemon\":7,\"exp\":42,\"dex\":[]}", ...}'></textarea>
+    <div class="fpSmStat" id="fpSmStat">붙여넣으면 옮길 항목 수를 알려드려요.</div>
+    <div class="fpSmWarn">적용하면 이 기기(사파리)에 지금 있는 우리 집 데이터가 붙여넣은 데이터로 바뀝니다.</div>
+    <div class="fpSmErr" id="fpSmErr" hidden></div>
+    <div class="fpSmOk" id="fpSmOk" hidden></div>
+    <div class="fpSmFoot">
+      <button type="button" class="fpSmGhost" id="fpSmCancel">취소</button>
+      <button type="button" class="fpSmPrimary" id="fpSmApply" disabled>적용하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 복사가 막혔을 때 손으로 복사하는 창 -->
+<div id="fpSmDumpOverlay" hidden>
+  <div class="fpSmSheet" role="dialog" aria-modal="true" aria-labelledby="fpSmDumpTitle">
+    <div class="fpSmHead" id="fpSmDumpTitle"><span class="fpSmE">📋</span>복사한 내용</div>
+    <button type="button" class="fpSmX" id="fpSmDumpClose" aria-label="닫기">✕</button>
+    <p class="fpSmLead">
+      자동 복사가 막혀서 내용을 여기 보여 드려요. 아래 칸을 <b>길게 눌러 모두 선택 → 복사</b>한 뒤
+      사파리에서 <b>[📥 데이터 붙여넣기]</b>에 붙여넣어 주세요.
+    </p>
+    <textarea id="fpSmDump" class="fpSmInput" readonly spellcheck="false"></textarea>
+    <div class="fpSmStat" id="fpSmDumpStat"></div>
+    <div class="fpSmFoot">
+      <button type="button" class="fpSmPrimary" id="fpSmDumpSelect">전체 선택</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var PFX = 'fp.';                      /* 우리 집(ha-ha) 저장 키 접두사 */
+  var OTHER = 'fp_yy.';                 /* 다른 가족 페이지 키 — 잘못 붙여넣으면 알려준다(이름은 안 쓴다) */
+  var bar = document.getElementById('fpSmBar');
+  var toastEl = document.getElementById('fpSmToast');
+  var overlay = document.getElementById('fpSmOverlay');
+  var input = document.getElementById('fpSmInput');
+  var statEl = document.getElementById('fpSmStat');
+  var errEl = document.getElementById('fpSmErr');
+  var okEl = document.getElementById('fpSmOk');
+  var applyBtn = document.getElementById('fpSmApply');
+  var copyBtn = document.getElementById('fpSmCopy');
+  var pasteBtn = document.getElementById('fpSmPaste');
+  var dumpOverlay = document.getElementById('fpSmDumpOverlay');
+  var dumpArea = document.getElementById('fpSmDump');
+  var dumpStat = document.getElementById('fpSmDumpStat');
+  var parsed = null;                    /* 유효할 때만 {키: 문자열값} */
+  var copyLabel = copyBtn.innerHTML;
+  var copyTimer = null, toastTimer = null;
+
+  /* ---------------- 상단 바 ---------------- */
+  var hidden = false;
+  try { hidden = sessionStorage.getItem('fpSmBarHidden') === '1'; } catch (e) {}
+  if (hidden) bar.style.display = 'none';
+
+  function fitBar() {
+    if (bar.style.display === 'none') {
+      document.documentElement.classList.remove('fpSmHasBar');
+      return;
+    }
+    document.documentElement.style.setProperty('--fpSmBarH', bar.offsetHeight + 'px');
+    document.documentElement.classList.add('fpSmHasBar');
+  }
+  fitBar();
+  window.addEventListener('resize', fitBar);
+  window.addEventListener('orientationchange', function () { setTimeout(fitBar, 120); });
+  if (window.ResizeObserver) { try { new ResizeObserver(fitBar).observe(bar); } catch (e) {} }
+
+  function hideBar() {
+    bar.style.display = 'none';
+    document.documentElement.classList.remove('fpSmHasBar');
+    try { sessionStorage.setItem('fpSmBarHidden', '1'); } catch (e) {}
+  }
+
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, ms || 5000);
+  }
+
+  /* ---------------- 📋 현재 데이터 복사하기 ---------------- */
+  function collect() {
+    var out = {}, n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PFX) !== 0) continue;   /* fp_yy.(친구네) 는 'fp.' 로 시작하지 않는다 */
+        var v = localStorage.getItem(k);
+        if (v === null) continue;
+        out[k] = v;
+        n++;
+      }
+    } catch (e) { return null; }
+    return { data: out, n: n };
+  }
+
+  function copyDone(n) {
+    copyBtn.innerHTML = '<span>✓</span>' + n + '개 복사됨';
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyBtn.innerHTML = copyLabel; fitBar(); }, 20000);
+    fitBar();
+    toast(n + '개 항목을 복사했어요. 이제 사파리를 열어 [📥 데이터 붙여넣기]를 눌러 주세요.', 7000);
+  }
+
+  /* iOS 사파리: navigator.clipboard 가 없거나 막히면 예전 방식으로 한 번 더 */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.opacity = '0.01';
+    ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    try { document.body.removeChild(ta); } catch (e) {}
+    return ok;
+  }
+
+  function manualCopy(text, n) {
+    dumpArea.value = text;
+    dumpStat.textContent = '옮길 항목 ' + n + '개 · ' + text.length + '자';
+    dumpOverlay.hidden = false;
+    try { dumpArea.focus(); dumpArea.select(); } catch (e) {}
+  }
+
+  function onCopy() {
+    var got = collect();
+    if (!got) { toast('이 브라우저에서 저장된 데이터를 읽지 못했어요. 사파리에서 다시 시도해 주세요.', 7000); return; }
+    if (!got.n) {
+      toast('이 화면에는 우리 집 데이터가 아직 없어요. 데이터가 있는 쪽(홈 화면 아이콘)에서 눌러 주세요.', 8000);
+      return;
+    }
+    var text = JSON.stringify(got.data);
+    var done = false;
+    var fallback = function () {
+      if (done) return;
+      done = true;
+      if (legacyCopy(text)) copyDone(got.n);
+      else manualCopy(text, got.n);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (done) return;
+          done = true;
+          copyDone(got.n);
+        }, fallback);
+        setTimeout(function () { if (!done) fallback(); }, 1500);
+      } else {
+        fallback();
+      }
+    } catch (e) { fallback(); }
+  }
+
+  /* ---------------- 📥 데이터 붙여넣기 ---------------- */
+  function fail(msg) {
+    okEl.hidden = true;
+    errEl.textContent = msg;
+    errEl.hidden = false;
+    parsed = null;
+    applyBtn.disabled = true;
+  }
+
+  function check(text) {
+    okEl.hidden = true;
+    if (!text || !text.trim()) {
+      errEl.hidden = true;
+      statEl.textContent = '붙여넣으면 옮길 항목 수를 알려드려요.';
+      parsed = null;
+      applyBtn.disabled = true;
+      return;
+    }
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      fail('붙여넣은 내용을 읽을 수 없어요. 복사한 내용이 잘리거나 섞이지 않았는지 확인해 주세요.');
+      return;
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      fail('형식이 올바르지 않아요. 홈 화면 아이콘의 [📋 현재 데이터 복사하기]로 복사한 내용을 붙여넣어 주세요.');
+      return;
+    }
+    var keys = Object.keys(data);
+    var out = {}, picked = 0, otherN = 0;
+    keys.forEach(function (k) {
+      if (k.indexOf(OTHER) === 0) { otherN++; return; }
+      if (k.indexOf(PFX) !== 0) return;
+      var v = data[k];
+      out[k] = (typeof v === 'string') ? v : JSON.stringify(v);
+      picked++;
+    });
+
+    if (!picked) {
+      if (otherN) {
+        fail('이건 다른 가족 페이지 데이터예요. 우리 집 데이터(fp. 로 시작)를 복사해 주세요.');
+      } else {
+        fail('우리 집 데이터(fp. 로 시작하는 항목)를 찾지 못했어요. 홈 화면 아이콘에서 복사한 내용이 맞는지 확인해 주세요.');
+      }
+      return;
+    }
+
+    var same = 0;
+    Object.keys(out).forEach(function (k) {
+      try { if (localStorage.getItem(k) !== null) same++; } catch (e) {}
+    });
+    parsed = out;
+    applyBtn.disabled = false;
+    errEl.hidden = true;
+    statEl.innerHTML = '옮길 항목 <b>' + picked + '개</b>를 찾았어요.' +
+      (same ? ' 이 중 <b>' + same + '개</b>는 지금 값이 있어요.' : '');
+  }
+
+  function openPaste() {
+    input.value = '';
+    parsed = null;
+    applyBtn.disabled = true;
+    errEl.hidden = true;
+    okEl.hidden = true;
+    statEl.textContent = '붙여넣으면 옮길 항목 수를 알려드려요.';
+    overlay.hidden = false;
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+  }
+
+  function closePaste() { overlay.hidden = true; }
+
+  function apply() {
+    if (!parsed) return;
+    var failed = null;
+    Object.keys(parsed).forEach(function (k) {
+      if (failed) return;
+      try {
+        localStorage.setItem(k, parsed[k]);
+      } catch (e) {
+        failed = e;
+        return;
+      }
+      try { if (localStorage.getItem(k) !== parsed[k]) failed = new Error('확인 실패: ' + k); } catch (e) { failed = e; }
+    });
+    if (failed) {
+      fail('저장에 실패했어요(' + (failed.message || failed.name || '알 수 없음') + '). 사파리 일반 창에서 다시 시도해 주세요.');
+      return;
+    }
+    okEl.textContent = '저장했어요. 화면을 새로 고칩니다…';
+    okEl.hidden = false;
+    applyBtn.disabled = true;
+    try { sessionStorage.removeItem('fpSmBarHidden'); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 250);
+  }
+
+  copyBtn.addEventListener('click', onCopy);
+  pasteBtn.addEventListener('click', openPaste);
+  input.addEventListener('input', function () { check(input.value); });
+  input.addEventListener('paste', function () { setTimeout(function () { check(input.value); }, 0); });
+  document.getElementById('fpSmHide').addEventListener('click', hideBar);
+  document.getElementById('fpSmClose').addEventListener('click', closePaste);
+  document.getElementById('fpSmCancel').addEventListener('click', closePaste);
+  applyBtn.addEventListener('click', apply);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closePaste(); });
+  document.getElementById('fpSmDumpClose').addEventListener('click', function () { dumpOverlay.hidden = true; });
+  document.getElementById('fpSmDumpSelect').addEventListener('click', function () {
+    try { dumpArea.focus(); dumpArea.select(); dumpArea.setSelectionRange(0, dumpArea.value.length); } catch (e) {}
+  });
+  dumpOverlay.addEventListener('click', function (e) { if (e.target === dumpOverlay) dumpOverlay.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!overlay.hidden) closePaste();
+    else if (!dumpOverlay.hidden) dumpOverlay.hidden = true;
+  });
+})();
+</script>
+<!-- ==== 임시 배너 끝 ==== -->
 </body>
 </html>
