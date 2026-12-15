@@ -14,3 +14,17 @@
   네 페이지를 모두 열어도 서로 섞이지 않습니다.
 - 원본 템플릿과 빌드 스크립트는 작업 공간의 `family-pokemon-ipad/`에 있습니다
   (`python3 build.py` → `variants.json` 의 가족별로 이 저장소 폴더에 HTML을 씀).
+
+## assets/ — 네 페이지가 같이 쓰는 연출 재료
+
+| 폴더·파일 | 무엇 | 크기 |
+| --- | --- | --- |
+| `assets/gacha-ball.mp4` | 새 친구 뽑기 앞부분 몬스터볼 영상(5.4초, 1280×720, 무음) | 약 1.0MB |
+| `assets/cries/{id}.mp3` | 403마리 실제 게임 울음소리(PokeAPI cries, 22.05kHz 모노 32k) | 합계 약 1.7MB |
+| `assets/art/{id}.webp` | 무대 가운데 크게 띄우는 475px 공식 일러스트 403장 | 합계 약 7.8MB |
+
+- 페이지는 `../assets/...` 상대경로로 이 폴더를 씁니다. **매번 받지 않고**, 그 포켓몬이 등장하는 순간에만
+  일러스트 1장과 울음소리 1개를 불러옵니다(페이지 자체 로딩에는 영향 없음).
+- 영상·울음소리를 못 불러오면(오프라인, `downloads/` 의 단독 HTML 파일) 코드로 만든 몬스터볼과
+  Web Audio 팡파레로 바뀌며 연출은 끝까지 진행됩니다.
+- 다시 만들 때: `python3 tools/fetch_cries.py`, `python3 tools/fetch_art.py`(작업 공간 `family-pokemon-ipad/`).
