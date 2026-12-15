@@ -62,7 +62,8 @@
     gap:14px; height:100vh; height:100dvh; overflow:hidden;
     padding:calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
   }
-  .side{display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; overflow-y:auto; scrollbar-width:none}
+  .side{display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; overflow-y:auto;
+    scrollbar-width:none; justify-content:space-between}
   .side > *{flex:0 0 auto}
   .side::-webkit-scrollbar{display:none}
   .board{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; min-height:0; min-width:0}
@@ -72,7 +73,7 @@
     display:flex; align-items:center; gap:12px; border-radius:26px; padding:10px 16px;
     background:linear-gradient(180deg,#ffffff 0%,#f2faff 100%);
     box-shadow:0 0 0 2px #d9edfd inset, 0 1px 0 #fff inset, 0 10px 22px rgba(78,138,184,.13);
-    position:relative; overflow:hidden; margin-top:auto;
+    position:relative; overflow:hidden;
   }
   .weather-card::after{content:""; position:absolute; right:-34px; top:-46px; width:120px; height:120px; border-radius:50%;
     background:radial-gradient(circle,#eaf7ff,transparent 70%)}
