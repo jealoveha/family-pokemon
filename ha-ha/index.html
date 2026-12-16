@@ -2111,6 +2111,9 @@
   var GACHA_FLASH_MS = 400;      /* 번쩍! → 짠! */
   var GACHA_TOTAL_MS = 8000;     /* 무대 전체 길이 */
   var BALL_VIDEO = '../assets/gacha-ball.mp4';   /* 4개 페이지가 같이 쓰는 공통 영상 1개 */
+  var EVO_BGM = '../assets/sfx/evo-bgm.mp3';     /* 4개 페이지가 같이 쓰는 진화 배경음악(1번 빵빠레) */
+  var EVO_BGM_FADE_START_MS = 3050;  /* 배경음악 줄이기 시작 — 3.3초 실제 울음소리를 덮지 않게 */
+  var EVO_BGM_FADE_END_MS = 3400;    /* 배경음악이 완전히 잦아드는 시각 */
 
   var STAGE = { open: false, kind: '', phase: '', timers: [], member: null, prev: null, next: null, isNew: false };
 
@@ -2187,6 +2190,110 @@
         if (p && p.catch) p.catch(function () {});
       } catch (e) {}
     });
+    return true;
+  }
+
+  /* ---------------- 진화 배경음악 (1번 빵빠레) ----------------
+     울음소리와 같은 방식: 누른 순간 열어 둔 AudioContext 로 fetch → decodeAudioData → BufferSource.
+     0.0~3.3초(변신 구간)에 신나게 울리고, 3.05~3.4초에 부드럽게 줄여서
+     3.3초에 시작하는 진짜 울음소리를 덮지 않는다. 파일을 못 받거나 오프라인·단독 HTML 이면
+     조용히 넘어가고 기존 Web Audio 효과음만으로 연출이 끝까지 간다. */
+  var BGM = { fetch: null, cache: null, seq: 0, played: 0, failed: 0, skipped: 0, current: null,
+              lastStart: null, lastFadeStart: null, lastFadeEnd: null, lastOffset: null };
+
+  /* 페이지를 열어 둘 때 파일부터 받아 둔다(AudioContext 는 건드리지 않아 iOS 정책 그대로).
+     진화 버튼을 누르는 순간 fetch 는 이미 끝나 있어 디코드만 하면 된다. */
+  function fetchEvoBgm() {
+    if (BGM.fetch) return BGM.fetch;
+    if (!canUseAssets() || typeof fetch !== 'function') {
+      BGM.fetch = Promise.reject(new Error('offline'));
+    } else {
+      BGM.fetch = fetch(EVO_BGM).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      });
+    }
+    BGM.fetch.catch(function () {});        /* 처리되지 않은 거부가 콘솔에 남지 않게 */
+    return BGM.fetch;
+  }
+
+  function loadEvoBgm() {
+    if (BGM.cache) return BGM.cache;
+    var pr = fetchEvoBgm().then(function (buf) {
+      var ctx = ac();
+      if (!ctx) throw new Error('no audio');
+      return new Promise(function (ok, no) {
+        var settled = false;
+        function done(b) { if (!settled) { settled = true; ok(b); } }
+        function fail(e) { if (!settled) { settled = true; no(e || new Error('decode')); } }
+        try {
+          var maybe = ctx.decodeAudioData(buf, done, fail);
+          if (maybe && maybe.then) maybe.then(done, fail);
+        } catch (e) { fail(e); }
+      });
+    });
+    pr.catch(function () {});        /* 처리되지 않은 거부가 콘솔에 남지 않게 */
+    BGM.cache = pr;
+    return pr;
+  }
+
+  function stopEvoBgm() {
+    BGM.seq++;                       /* 아직 로드 중이던 재생 예약도 취소한다 */
+    var cur = BGM.current;
+    BGM.current = null;
+    if (!cur) return;
+    try {
+      var ctx = AC;
+      var now = ctx ? ctx.currentTime : 0;
+      if (ctx && cur.gain) {
+        cur.gain.gain.cancelScheduledValues(now);
+        cur.gain.gain.setValueAtTime(Math.max(0.0001, cur.gain.gain.value), now);
+        cur.gain.gain.linearRampToValueAtTime(0.0001, now + 0.03);
+      }
+      cur.src.stop(now + 0.04);
+    } catch (e) {}
+  }
+
+  /* t0: 무대가 열린 순간의 AudioContext 시계(초). 없으면 지금부터 시작. */
+  function playEvoBgm(t0) {
+    if (SFX.on === false) return false;
+    var seq = ++BGM.seq;
+    loadEvoBgm().then(function (buf) {
+      var ctx = ac();
+      if (!ctx || seq !== BGM.seq || !STAGE.open || STAGE.kind !== 'evo') return;
+      var now = ctx.currentTime;
+      if (typeof t0 !== 'number' || !isFinite(t0)) t0 = now;
+      var elapsed = Math.max(0, now - t0);
+      var fadeStartAt = t0 + EVO_BGM_FADE_START_MS / 1000;
+      var fadeEndAt = t0 + EVO_BGM_FADE_END_MS / 1000;
+      if (now >= fadeEndAt) { BGM.skipped++; return; }
+      if (fadeStartAt < now + 0.03) fadeStartAt = now + 0.03;
+      if (fadeEndAt < fadeStartAt + 0.05) fadeEndAt = fadeStartAt + 0.05;
+      var vol = 0.5;
+      var src = ctx.createBufferSource();
+      var g = ctx.createGain();
+      src.buffer = buf;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, Math.min(now + 0.03, fadeStartAt));
+      g.gain.setValueAtTime(vol, fadeStartAt);
+      g.gain.linearRampToValueAtTime(0.0001, fadeEndAt);
+      src.connect(g); g.connect(AC_MASTER);
+      var offset = Math.min(elapsed, Math.max(0, buf.duration - 0.1));
+      try {
+        src.start(now, offset);
+        src.stop(fadeEndAt + 0.03);
+      } catch (e) { BGM.failed++; return; }
+      BGM.current = { src: src, gain: g };
+      BGM.played++;
+      BGM.lastStart = now - t0;          /* 무대 열린 뒤 몇 초에 배경음악이 시작됐는지 */
+      BGM.lastFadeStart = fadeStartAt - t0;
+      BGM.lastFadeEnd = fadeEndAt - t0;
+      BGM.lastOffset = offset;
+      src.onended = function () {
+        if (BGM.current && BGM.current.src === src) BGM.current = null;
+        try { src.disconnect(); g.disconnect(); } catch (e) {}
+      };
+    }).catch(function () { BGM.failed++; });
     return true;
   }
 
@@ -2287,6 +2394,7 @@
     STAGE.timers.forEach(function (t) { clearTimeout(t); });
     STAGE.timers = [];
     stopBallVideo();
+    stopEvoBgm();
     var c = STAGE.member && cards[STAGE.member.key];
     if (c) c.el.classList.remove('evolving');
     STAGE.open = false; STAGE.phase = ''; STAGE.kind = '';
@@ -2328,6 +2436,8 @@
     } else {
       stagePhase('ph-charge');
       playSfx('charge');
+      /* 0.0~3.3초 변신 구간의 배경음악: ac() 로 열어 둔 AudioContext 시계에 맞춰 시작 */
+      playEvoBgm(AC ? AC.currentTime : null);
       stageLater(function () { if (STAGE.open) playSfx('charge'); }, 1450);
       var c = cards[m.key];
       if (c) c.el.classList.add('evolving');   /* 카드 쪽 연출도 같이 돌려 둔다(가려져 있지만 상태는 맞춘다) */
@@ -3072,6 +3182,7 @@
     renderWeather(null);
     renderWeekly([]);
     loadWeather();
+    fetchEvoBgm();          /* 진화 배경음악은 미리 받아 둔다(재생은 진화 버튼에서) */
     /* 화면은 로컬로 먼저 그리고, 클라우드 확인은 그 다음에(오프라인이어도 그대로 동작) */
     pullState();
   }
@@ -3158,7 +3269,16 @@
     },
     evoTiming: { charge: EVO_CHARGE_MS, reveal: EVO_FLASH_MS,
                  evoTotal: EVO_TOTAL_MS, gachaVideo: GACHA_VIDEO_MS,
-                 gachaFlash: GACHA_FLASH_MS, gachaTotal: GACHA_TOTAL_MS },
+                 gachaFlash: GACHA_FLASH_MS, gachaTotal: GACHA_TOTAL_MS,
+                 bgmFadeStart: EVO_BGM_FADE_START_MS, bgmFadeEnd: EVO_BGM_FADE_END_MS },
+    bgm: function () {
+      return { url: EVO_BGM, played: BGM.played, failed: BGM.failed, skipped: BGM.skipped,
+               loaded: !!BGM.cache, playing: !!BGM.current,
+               gain: BGM.current ? BGM.current.gain.gain.value : null,
+               lastStart: BGM.lastStart, lastFadeStart: BGM.lastFadeStart,
+               lastFadeEnd: BGM.lastFadeEnd, lastOffset: BGM.lastOffset,
+               fadeStartMs: EVO_BGM_FADE_START_MS, fadeEndMs: EVO_BGM_FADE_END_MS };
+    },
     /* 풀스크린 무대 상태(테스트·디버그용) */
     stage: function () {
       var s = stageEl();
