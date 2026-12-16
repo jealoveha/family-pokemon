@@ -1,6 +1,6 @@
 # family-pokemon
 
-가족용 포켓몬 할일 대시보드 (GitHub Pages, 외부 파일·CDN 요청 없는 단일 HTML).
+가족용 포켓몬 할일 대시보드 (GitHub Pages. 외부 CDN 요청 없이 같은 저장소의 `assets/`만 씀 — 글씨체는 여기어때 잘난체 2).
 
 | 주소 | 가족 |
 | --- | --- |
@@ -22,6 +22,7 @@
 | `assets/gacha-ball.mp4` | 새 친구 뽑기 앞부분 몬스터볼 영상(5.4초, 1280×720, 무음) | 약 1.0MB |
 | `assets/cries/{id}.mp3` | 403마리 실제 게임 울음소리(PokeAPI cries, 22.05kHz 모노 32k) | 합계 약 1.7MB |
 | `assets/art/{id}.webp` | 무대 가운데 크게 띄우는 475px 공식 일러스트 403장 | 합계 약 7.8MB |
+| `assets/fonts/Jalnan2.woff2` · `.woff` | **여기어때 잘난체 2**(`font-family:'Jalnan'`) 웹폰트 — 네 페이지 전체(본문·버튼·모달·연출)가 같이 씀. 공식 배포 OTF를 woff2/woff로 변환(출처·라이선스는 `assets/fonts/README.txt`) | 405KB / 833KB |
 
 - 페이지는 `../assets/...` 상대경로로 이 폴더를 씁니다. **매번 받지 않고**, 그 포켓몬이 등장하는 순간에만
   일러스트 1장과 울음소리 1개를 불러옵니다(페이지 자체 로딩에는 영향 없음).
