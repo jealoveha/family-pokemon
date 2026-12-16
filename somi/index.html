@@ -2069,8 +2069,8 @@
 
   /* ---------------- game rules ---------------- */
   function targetFor(p) {
-    if (p.s < p.t) return p.s === 1 ? 10 : 20;   // 1→2: 10점, 2→3: 20점
-    return p.t === 2 ? 20 : 30;                  // 최종: 2단계 계열 20점, 3단계 계열 30점
+    if (p.s < p.t) return p.s === 1 ? 10 : 15;   // 1→2: 10점, 2→3: 15점
+    return p.t === 2 ? 15 : 20;                  // 최종: 2단계 계열 15점, 3단계 계열 20점
   }
   function isFinal(p) { return !(p.n && p.n.length); }
 
