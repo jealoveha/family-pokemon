@@ -203,7 +203,18 @@
   .mon-stage{display:flex; flex-direction:column; align-items:center; position:relative; z-index:1; padding-top:2px}
   .mon-glow{position:absolute; inset:-8%; border-radius:50%; z-index:-1; pointer-events:none;
     background:radial-gradient(circle, var(--halo) 0%, rgba(255,255,255,.38) 48%, rgba(255,255,255,0) 70%)}
-  .mon-wrap{position:relative; width:min(var(--s), 94%); aspect-ratio:1/1; display:block}
+  /* --s 는 .mon-wrap 자신에 기본값을 둔다. 아래 미디어쿼리(폭 960 이하·1000 이상 & 높이 680 이상)가
+     덮지 않는 뷰포트(예: 961~999px, 높이 680 미만의 가로 태블릿)에서도 포켓몬이 사라지지 않게.
+     폴백: px(가장 오래된 브라우저) → 높이도 --s 로 잡은 정사각형(min·clamp 만 되는 브라우저)
+            → aspect-ratio 로 폭 기준 정사각형(현재 브라우저) */
+  .mon-wrap{position:relative; display:block;
+    --s:clamp(104px, 22vh, 180px);
+    width:140px; height:140px;
+    width:min(var(--s), 94%); height:var(--s);
+    max-width:94%}
+  @supports (aspect-ratio: 1 / 1){
+    .mon-wrap{height:auto; aspect-ratio:1/1}
+  }
   .mon-img{width:100%; height:100%; background-repeat:no-repeat; position:relative; z-index:2;
     filter:drop-shadow(0 9px 11px rgba(60,95,125,.20)); animation:bob 3.8s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -700,6 +711,38 @@
     .evolve-btn{font-size:17.5px; padding:12px 6px}
     .add-btn, .del-btn{padding:12px 3px}
     .mon-name{font-size:14.5px}
+  }
+  /* 높이가 낮은 가로 태블릿(주소창·상태바·네비바를 뺀 600~739px): 왼쪽 사이드바가 스크롤 없이 한 화면에 들어오게 압축.
+     740px 이상(아이패드 가로·데스크톱)은 위 규칙 그대로라 화면이 달라지지 않는다. */
+  @media (min-width:961px) and (max-height:739px){
+    .side{gap:6px}
+    .dateline{padding:0 6px}
+    .dateline .y{font-size:11px}
+    .dateline .d{font-size:clamp(22px,2.5vw,31px)}
+    .cal-card{padding:6px 9px 7px}
+    .cal-head{padding:0 2px 4px}
+    .cal-month{font-size:14px}
+    .cal-nav{width:24px; height:24px; font-size:14px}
+    .cal-grid .wd{font-size:9.5px; padding-bottom:1px}
+    .cal-day{height:22px; width:22px; font-size:11.5px}
+    .cal-day.star{font-size:13px}
+    .done-card{padding:6px 10px 7px}
+    .done-title{font-size:14px}
+    .done-names{margin-top:3px}
+    .dn{gap:2px}
+    .dn .n{font-size:10.5px}
+    .dn .c{width:24px; height:24px; font-size:13px}
+    .weather-card{padding:5px 11px; gap:8px}
+    .wi{width:38px; height:38px}
+    .w-temp{font-size:24px}
+    .w-temp small{font-size:16px}
+    .w-place{font-size:9.5px; margin-top:1px}
+    .wk-card{padding:4px 8px 5px}
+    .wk-title{font-size:10px; padding:0 2px 2px}
+    .wk-row{grid-template-columns:16px 17px minmax(0,1fr); gap:4px; padding:0 4px}
+    .wk-row .wd2, .wk-row .wt{font-size:10px}
+    .wk-row .wi2{width:16px; height:16px}
+    .weather-attr{font-size:8px; min-height:8px; margin:0 6px}
   }
 </style>
 <!-- 생성 CSS(포켓몬 이미지 · 계열별 칸 위치)는 항상 마지막에 온다 -->
