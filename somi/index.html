@@ -163,6 +163,81 @@
     transform:scale(1.05); box-shadow:0 3px 8px rgba(60,180,100,.28)}
   .dn.on .n{color:#2f7d4c}
 
+  /* ---------- 가족 모두 완료: 번쩍번쩍 → 별 비행 → +1점 ---------- */
+  .done-burst{position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit; z-index:4}
+  .done-burst i{position:absolute; border-radius:50%; opacity:0}
+  .done-card.booming .done-burst i{animation:doneSpark 1.2s ease-out forwards}
+  @keyframes doneSpark{0%{opacity:0; transform:scale(.25)}18%{opacity:1; transform:scale(1.55)}
+    55%{opacity:.85}100%{opacity:0; transform:translateY(-16px) scale(.35)}}
+  .done-card.booming{animation:doneBoom 1.5s ease-in-out}
+  @keyframes doneBoom{
+    0%{box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18)}
+    8%{box-shadow:0 0 0 3px #ffd54a inset, 0 0 30px 10px rgba(255,214,80,.9), 0 0 74px 24px rgba(255,186,30,.45);
+      background:linear-gradient(180deg,#fffcee,#fff2bd)}
+    20%{box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18);
+      background:linear-gradient(180deg,#fffdf3,#fff7dd)}
+    32%{box-shadow:0 0 0 3px #ffd54a inset, 0 0 26px 8px rgba(255,214,80,.82), 0 0 62px 18px rgba(255,186,30,.4);
+      background:linear-gradient(180deg,#fffcee,#fff3c4)}
+    46%{box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18);
+      background:linear-gradient(180deg,#fffdf3,#fff7dd)}
+    58%{box-shadow:0 0 0 3px #ffd54a inset, 0 0 22px 7px rgba(255,214,80,.78), 0 0 54px 14px rgba(255,186,30,.36)}
+    72%{box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18)}
+    84%{box-shadow:0 0 0 3px #ffd54a inset, 0 0 18px 6px rgba(255,214,80,.7)}
+    100%{box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18)}
+  }
+  .done-card.booming .done-title{animation:doneTitleBoom 1.5s ease-in-out}
+  @keyframes doneTitleBoom{
+    0%{color:#c98800; text-shadow:0 0 0 rgba(255,215,90,0)}
+    8%{color:#a85f00; text-shadow:0 0 10px rgba(255,220,110,.95), 0 0 24px rgba(255,190,40,.65)}
+    20%{color:#c98800; text-shadow:0 0 0 rgba(255,215,90,0)}
+    32%{color:#a85f00; text-shadow:0 0 9px rgba(255,220,110,.9), 0 0 20px rgba(255,190,40,.6)}
+    46%{color:#c98800; text-shadow:0 0 0 rgba(255,215,90,0)}
+    58%{color:#b26a00; text-shadow:0 0 8px rgba(255,220,110,.85)}
+    72%,100%{color:#c98800; text-shadow:0 0 0 rgba(255,215,90,0)}
+  }
+  /* 별 비행 레이어: position:fixed → 스크롤·화면 크기와 상관없이 뷰포트 좌표로 정확히 날아간다 */
+  .star-fly{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:70}
+  .star-fly .fly-star{position:absolute; left:0; top:0; width:0; height:0; will-change:transform}
+  .star-fly .fly-star b{position:absolute; left:0; top:0; display:block; transform:translate(-50%,-50%);
+    font-family:var(--font-title); font-size:32px; line-height:1; color:#ffd93b;
+    text-shadow:0 0 7px #fff8c8, 0 0 16px #ffd54a, 0 0 30px rgba(255,168,0,.95)}
+  /* 별 뒤로 빛나는 궤적(별이 나는 방향과 반대로 길게 번지는 빛) */
+  .star-fly .fly-star .streak{position:absolute; left:0; top:0; width:86px; height:11px; margin:-5.5px 0 0 -82px;
+    border-radius:999px; transform-origin:82px 50%;
+    background:linear-gradient(90deg, rgba(255,206,60,0) 0%, rgba(255,226,120,.7) 42%, rgba(255,250,215,1) 100%);
+    filter:blur(.3px)}
+  .star-fly .fly-star .aura{position:absolute; left:0; top:0; width:52px; height:52px; margin:-26px 0 0 -26px;
+    border-radius:50%; background:radial-gradient(circle, rgba(255,246,190,.85) 0%, rgba(255,214,80,.45) 42%, rgba(255,190,40,0) 72%)}
+  .star-fly .fly-spark{position:absolute; left:0; top:0; width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:50%;
+    background:radial-gradient(circle,#fff 0,rgba(255,242,170,.98) 38%,rgba(255,196,46,0) 78%);
+    animation:flySpark .68s ease-out forwards}
+  @keyframes flySpark{0%{opacity:1; transform:scale(1.3)}100%{opacity:0; transform:scale(.2) translateY(10px)}}
+  /* 별가루: 반짝이는 작은 별(★) 조각도 섞어 뿌린다 */
+  .star-fly .fly-spark.star{width:auto; height:auto; margin:-8px 0 0 -8px; background:none;
+    font-family:var(--font-title); font-size:14px; line-height:1; color:#ffe061;
+    text-shadow:0 0 6px #fff6c0, 0 0 12px rgba(255,200,60,.95)}
+  @keyframes flyStarSpark{0%{opacity:0; transform:scale(.4) rotate(-20deg)}
+    25%{opacity:1; transform:scale(1.15) rotate(6deg)}
+    100%{opacity:0; transform:scale(.35) rotate(140deg) translateY(12px)}}
+  .star-fly .fly-spark.star{animation-name:flyStarSpark}
+  .star-fly .fly-pop{position:absolute; font-family:var(--font-title); font-size:19px; color:#8a4d00; white-space:nowrap;
+    padding:3px 11px 4px; border-radius:999px; background:linear-gradient(180deg,#ffe98a,#ffc42a);
+    box-shadow:0 0 0 2px #fff8d6 inset, 0 5px 14px rgba(210,145,0,.4), 0 0 20px rgba(255,205,60,.85);
+    animation:flyPop 1.25s cubic-bezier(.2,1.5,.4,1) forwards}
+  @keyframes flyPop{0%{opacity:0; transform:translate(-50%,-50%) scale(.45)}
+    22%{opacity:1; transform:translate(-50%,-62%) scale(1.18)}
+    48%{opacity:1; transform:translate(-50%,-74%) scale(1)}
+    100%{opacity:0; transform:translate(-50%,-190%) scale(.92)}}
+  /* 별이 도착한 경험치 영역: 황금빛으로 번쩍 */
+  .exp-block.gold-pop{animation:expGold .95s ease-out}
+  @keyframes expGold{
+    0%{box-shadow:0 0 0 1.6px rgba(255,255,255,.95) inset, 0 4px 11px rgba(90,130,160,.13)}
+    16%{box-shadow:0 0 0 3px #ffd54a inset, 0 0 26px 9px rgba(255,208,60,.9), 0 0 58px 20px rgba(255,180,20,.45);
+      background:linear-gradient(180deg,#fffdf0,#fff0b6)}
+    55%{box-shadow:0 0 0 2px #ffe07a inset, 0 0 16px 4px rgba(255,208,60,.55)}
+    100%{box-shadow:0 0 0 1.6px rgba(255,255,255,.95) inset, 0 4px 11px rgba(90,130,160,.13)}
+  }
+
   /* ---------- member card ---------- */
   .card{
     position:relative; display:flex; flex-direction:column; min-height:0; min-width:0;
@@ -1339,6 +1414,7 @@
     <div class="done-card" id="doneCard">
       <div class="done-title"><span class="sp">✨</span> 오늘 할일 다 했어요! <span class="sp">✨</span></div>
       <div class="done-names" id="doneNames"></div>
+      <div class="done-burst" id="doneBurst" aria-hidden="true"></div>
     </div>
     <div class="weather-card" id="weatherCard">
       <div id="wIcon"></div>
@@ -1592,6 +1668,7 @@
 
   /* 상황별 소리: done(할일 완료) · evolve(진화/새 친구) · down(되돌리기·삭제) · pop(일반 버튼)
      · charge(두근두근) · roll(몬스터볼 데구루루) · star(달력 별 축포)
+     · whoosh(별이 날아갈 때 슝~) · bling(별이 경험치에 닿을 때 뿅!)
      두 번째 인자 quiet=true 면 팡파레를 낮춰서(실제 울음소리와 겹칠 때) 낸다. */
   function playSfx(kind, quiet) {
     if (!SFX.on) return;
@@ -1636,6 +1713,16 @@
         blip(70, 40, t + 2.05, 0.55, 'sine', 0.16);
         blip(320, 1400, t + 4.0, 1.1, 'triangle', 0.07);
         blip(480, 2100, t + 4.4, 0.8, 'sine', 0.05);
+      } else if (kind === 'whoosh') {
+        /* 슝~ : 별이 경험치로 휙 날아갈 때 부드럽게 솟는 스윕 */
+        blip(320, 2400, t, 0.34, 'sine', 0.12);
+        blip(660, 3600, t + 0.05, 0.28, 'triangle', 0.055);
+        blip(1200, 4800, t + 0.10, 0.22, 'sine', 0.035);
+      } else if (kind === 'bling') {
+        /* 뿅! : 별이 경험치에 닿는 순간의 맑고 통통 튀는 벨 팝 */
+        blip(1318.51, 1975.53, t, 0.075, 'triangle', 0.24);
+        blip(1975.53, 2637.02, t + 0.045, 0.13, 'sine', 0.16);
+        blip(3135.96, 3135.96, t + 0.02, 0.10, 'sine', 0.05);
       } else if (kind === 'star') {
         /* 반짝반짝 : 달력 별 도장 축포 */
         blip(1046.50, 1567.98, t, 0.11, 'triangle', 0.22);
@@ -1772,10 +1859,12 @@
         if (chk && chk.done && Object.keys(chk.done).length) { real = true; return; }
       });
       if (!real && typeof keys === 'function') {
-        var pre = PFX + 'day.';
+        /* 달력 별 도장(day.)·가족 모두 완료 보너스(bonus.)도 그날 실제로 한 기록이다 */
+        var pre = PFX + 'day.', pre2 = PFX + 'bonus.';
         var list = keys() || [];
         for (var i = 0; i < list.length; i++) {
-          if (list[i] && list[i].indexOf(pre) === 0) { real = true; break; }
+          if (!list[i]) continue;
+          if (list[i].indexOf(pre) === 0 || list[i].indexOf(pre2) === 0) { real = true; break; }
         }
       }
     } catch (e) {}
@@ -2755,10 +2844,17 @@
     syncStar();
     renderCalendar();
     renderDoneCard();
+    /* 가족 모두 완료가 '되는 순간'(거짓→참)에만 보너스 연출 — 페이지를 다시 열거나
+       이미 완료된 날 새로고침해도 울리지 않는다(첫 판단은 기준만 잡는다). */
+    var allNow = allFamilyDone();
+    if (familyAllSeen === false && allNow) familyBonus();
+    familyAllSeen = allNow;
   }
 
   /* 별 도장 축포를 이미 울린 날짜(이번 화면 세션) — 다시 그려도 두 번 울리지 않게 */
   var starFired = {};
+  /* 직전에 본 '가족 모두 완료' 상태(null = 아직 모름) */
+  var familyAllSeen = null;
 
   function syncStar() {
     var key = dayKey(state.today);
@@ -2842,6 +2938,208 @@
     });
     wrap.innerHTML = html;
     document.getElementById('doneCard').classList.toggle('all', allFamilyDone());
+  }
+
+  /* ---------------- 가족 모두 완료 보너스 ----------------
+     가족 전원이 오늘 할일을 다 끝낸 '그 순간'(거짓→참)에 한 번만:
+       1) '오늘 할일 다 했어요!' 카드가 황금빛으로 여러 번 번쩍번쩍
+       2) 각자 동그라미에서 노란 별이 곡선을 그리며 각자 경험치로 휙 (별가루 꼬리)
+       3) 도착한 경험치가 번쩍 + '+1 ⭐' 팝업 + 실제로 그 사람 경험치 +1
+     하루 한 번 보호: 연출을 시작하기 전에 PFX + 'bonus.' + 오늘날짜 를 먼저 저장한다.
+     완료 → 되돌리기 → 다시 완료를 반복해도 +1점은 두 번 지급되지 않는다.
+     이 키는 다른 상태 키와 똑같이 Supabase 로 올라가고(collectState), 빈 기기 판정에도 들어간다. */
+  var BONUS = { running: false, raf: 0, stars: [], startedAt: 0, lastAt: 0 };
+  var FLY_LAYER = null;
+
+  function bonusKey(date) { return PFX + 'bonus.' + (date || state.today); }
+  function bonusGiven() { return readStr(bonusKey()) === '1'; }
+
+  function flyLayer() {
+    if (FLY_LAYER && document.body.contains(FLY_LAYER)) return FLY_LAYER;
+    FLY_LAYER = document.createElement('div');
+    FLY_LAYER.className = 'star-fly';
+    FLY_LAYER.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(FLY_LAYER);
+    return FLY_LAYER;
+  }
+
+  function doneBurstHtml() {
+    var colors = ['#ffffff', '#fff6b0', '#ffd75e', '#ffb84a', '#ffe9a8'];
+    var html = '';
+    for (var i = 0; i < 18; i++) {
+      var size = 6 + Math.round(Math.random() * 7);
+      html += '<i style="left:' + (4 + Math.random() * 90).toFixed(1) + '%;top:' +
+              (6 + Math.random() * 84).toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;' +
+              'background:radial-gradient(circle,#fff 0,' + colors[i % colors.length] +
+              ' 52%,rgba(255,190,40,0) 78%);animation-delay:' + (Math.random() * 0.28).toFixed(2) + 's"></i>';
+    }
+    return html;
+  }
+
+  /* 가족 모두 완료가 된 순간 부르는 곳은 refreshSide 한 곳뿐이다(아래 familyAllSeen). */
+  function familyBonus() {
+    if (BONUS.running || bonusGiven()) return false;
+    writeStr(bonusKey(), '1');      /* 먼저 잠근다 — 연출 중 새로고침·되돌리기에도 두 번 지급 없음 */
+    BONUS.running = true;
+    BONUS.lastAt = Date.now();
+    var card = document.getElementById('doneCard');
+    var burst = document.getElementById('doneBurst');
+    if (burst) burst.innerHTML = doneBurstHtml();
+    if (card) {
+      card.classList.remove('booming');
+      void card.offsetWidth;        /* 애니메이션을 처음부터 */
+      card.classList.add('booming');
+      setTimeout(function () { card.classList.remove('booming'); }, 1600);
+    }
+    toast('✨ 가족 모두 완료! 모두의 경험치로 별이 날아가요');
+    /* 번쩍번쩍 1단계가 한 번 돈 뒤 별들이 출발 */
+    setTimeout(function () {
+      playSfx('whoosh');
+      launchBonusStars();
+    }, 620);
+    return true;
+  }
+
+  function launchBonusStars() {
+    var layer = flyLayer();
+    var plan = [];
+    MEMBERS.forEach(function (m, i) {
+      var dn = document.querySelectorAll('#doneNames .dn')[i];
+      var dot = dn ? dn.querySelector('.c') : null;
+      var c = cards[m.key];
+      if (!c) return;
+      var expEl = c.el.querySelector('.exp-block');
+      var dest = c.expVal;
+      if (!expEl) return;
+      var src = dot ? dot.getBoundingClientRect() : null;
+      var dst = (dest || expEl).getBoundingClientRect();
+      var p = { m: m, expEl: expEl, star: null, done: false, trailAt: 0,
+                delay: i * 90, dur: 900 + (i % 2) * 70,
+                sx: src ? src.left + src.width / 2 : dst.left + dst.width / 2,
+                sy: src ? src.top + src.height / 2 : dst.top + dst.height / 2,
+                ex: dst.left + dst.width / 2, ey: dst.top + dst.height / 2,
+                cx: 0, cy: 0 };
+      /* 곡선(베지어) 제어점: 두 점 사이 위로 솟는 아치 */
+      p.cx = (p.sx + p.ex) / 2 + (i % 2 ? 18 : -18);
+      p.cy = Math.min(p.sy, p.ey) - 78 - (i % 2) * 26;
+      if (!dot) { p.done = true; applyBonusPoint(m); return; }   /* 위치를 못 찾으면 바로 지급 */
+      var el = document.createElement('div');
+      el.className = 'fly-star';
+      el.innerHTML = '<i class="aura"></i><i class="streak"></i><b>★</b>';
+      layer.appendChild(el);
+      p.star = el;
+      p.streak = el.querySelector('.streak');
+      p.glyph = el.querySelector('b');
+      paintStar(p, 0);
+      plan.push(p);
+    });
+    if (!plan.length) { finishBonus(); return; }
+    BONUS.stars = plan;
+    BONUS.startedAt = 0;
+    BONUS.raf = requestAnimationFrame(starTick);
+  }
+
+  function bezPoint(p, k) {
+    var u = 1 - k;
+    return { x: u * u * p.sx + 2 * u * k * p.cx + k * k * p.ex,
+             y: u * u * p.sy + 2 * u * k * p.cy + k * k * p.ey };
+  }
+
+  function paintStar(p, k) {
+    if (!p.star) return;
+    var q = bezPoint(p, k);
+    var q2 = bezPoint(p, Math.max(0, k - 0.03));
+    var sc = 0.55 + 0.55 * Math.min(1, k / 0.22) - 0.10 * Math.max(0, (k - 0.82) / 0.18);
+    var ang = Math.atan2(q.y - q2.y, q.x - q2.x) * 180 / Math.PI;
+    p.star.style.transform = 'translate3d(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px,0) scale(' +
+                             sc.toFixed(3) + ')';
+    if (p.glyph) p.glyph.style.transform = 'translate(-50%,-50%) rotate(' + (-14 + 40 * k).toFixed(1) + 'deg)';
+    if (p.streak) {
+      p.streak.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+      p.streak.style.opacity = Math.min(1, k / 0.12).toFixed(2);
+    }
+  }
+
+  /* 별 뒤로 흩날리는 별가루 꼬리 */
+  function sparkTrail(p, k) {
+    var layer = flyLayer();
+    var q = bezPoint(p, Math.max(0, k - 0.03));
+    var s = document.createElement('div');
+    s.className = 'fly-spark';
+    if (Math.random() < 0.45) { s.className = 'fly-spark star'; s.textContent = '★'; }
+    s.style.left = (q.x + (Math.random() * 12 - 6)).toFixed(1) + 'px';
+    s.style.top = (q.y + (Math.random() * 12 - 6)).toFixed(1) + 'px';
+    var scale = (0.55 + Math.random() * 0.7).toFixed(2);
+    s.style.transform = 'scale(' + scale + ')';
+    layer.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+  }
+
+  function starTick(ts) {
+    var now = typeof ts === 'number' ? ts : (window.performance && performance.now ? performance.now() : Date.now());
+    if (!BONUS.startedAt) BONUS.startedAt = now;
+    var t = now - BONUS.startedAt;
+    var flying = false;
+    BONUS.stars.forEach(function (p) {
+      if (p.done) return;
+      var local = t - p.delay;
+      if (local < 0) { flying = true; return; }
+      var k = Math.min(1, local / p.dur);
+      paintStar(p, k);
+      if (k < 0.97 && local - p.trailAt >= 34) { p.trailAt = local; sparkTrail(p, k); }
+      if (k >= 1) { landBonusStar(p); } else { flying = true; }
+    });
+    if (flying) { BONUS.raf = requestAnimationFrame(starTick); }
+    else { finishBonus(); }
+  }
+
+  /* 별이 경험치에 닿은 순간: 별 제거 → 경험치 번쩍 + '+1 ⭐' → 실제 +1점 */
+  function landBonusStar(p) {
+    p.done = true;
+    if (p.star && p.star.parentNode) p.star.parentNode.removeChild(p.star);
+    p.star = null;
+    var layer = flyLayer();
+    var pop = document.createElement('div');
+    pop.className = 'fly-pop';
+    pop.textContent = '+1 ⭐';
+    pop.style.left = p.ex.toFixed(1) + 'px';
+    pop.style.top = p.ey.toFixed(1) + 'px';
+    layer.appendChild(pop);
+    setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1400);
+    /* 도착 지점에 작은 광채 한 번 더 */
+    for (var i = 0; i < 5; i++) sparkTrail({ sx: p.ex, sy: p.ey, cx: p.ex, cy: p.ey, ex: p.ex, ey: p.ey }, 1);
+    if (p.expEl) {
+      p.expEl.classList.remove('gold-pop');
+      void p.expEl.offsetWidth;
+      p.expEl.classList.add('gold-pop');
+      setTimeout(function () { p.expEl.classList.remove('gold-pop'); }, 1000);
+    }
+    playSfx('bling');
+    applyBonusPoint(p.m);
+  }
+
+  /* 하루 한 번 보너스 +1점 (목표 경험치를 넘지 않는다 — 진화/뽑기 버튼은 refreshMember 가 다시 판단) */
+  function applyBonusPoint(m) {
+    var st = state.members[m.key];
+    if (!st) return;
+    var p = BY_ID[st.mon.pokemon];
+    if (!p) return;
+    var tgt = targetFor(p);
+    st.mon.exp = Math.min(tgt, Math.max(0, Number(st.mon.exp) || 0) + 1);
+    saveMon(m);          /* writeJSON → afterWrite → Supabase 350ms 디바운스 동기화 */
+    refreshMember(m);
+  }
+
+  function finishBonus() {
+    if (BONUS.raf) { cancelAnimationFrame(BONUS.raf); BONUS.raf = 0; }
+    BONUS.stars.forEach(function (p) {
+      if (p.star && p.star.parentNode) p.star.parentNode.removeChild(p.star);
+      p.star = null;
+    });
+    BONUS.stars = [];
+    BONUS.running = false;
+    BONUS.startedAt = 0;
+    toast('⭐ 모두 +1점! 오늘도 최고예요');
   }
 
   /* ---------------- cards ---------------- */
@@ -3350,6 +3648,20 @@
     },
     stageClose: function () { stageClose(); },
     starFired: function () { return Object.keys(starFired); },
+    bonus: function () {
+      return {
+        key: bonusKey(), given: bonusGiven(), running: BONUS.running,
+        total: BONUS.stars.length,
+        flying: BONUS.stars.filter(function (p) { return !p.done; }).length,
+        lastAt: BONUS.lastAt,
+        stars: document.querySelectorAll('.star-fly .fly-star').length,
+        sparks: document.querySelectorAll('.star-fly .fly-spark').length,
+        pops: document.querySelectorAll('.star-fly .fly-pop').length,
+        booming: !!document.querySelector('#doneCard.booming'),
+        sparksInCard: document.querySelectorAll('#doneBurst i').length,
+        gold: document.querySelectorAll('.exp-block.gold-pop').length
+      };
+    },
     family: FAMILY_ID,
     sync: function () {
       return { on: SYNC.on, id: FAMILY_ID, status: SYNC.status, error: SYNC.error,
