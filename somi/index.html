@@ -149,15 +149,21 @@
   .friends-btn .fb-txt{white-space:nowrap}
   .friends-btn:active{transform:translateY(3px) scale(.99); box-shadow:0 0 0 2.5px #ffffff, 0 1px 0 #e4808f, 0 4px 10px rgba(240,130,120,.28)}
 
-  /* ---------- 친구들의 응원 (왼쪽 6줄 · 두 줄 구성 · 큼직한 글자) ---------- */
+  /* ---------- 친구들의 응원 (왼쪽 최대 30줄 · 두 줄 구성 · 큼직한 글자 · 목록 안 세로 스크롤) ---------- */
   .cheer-card{border-radius:24px; padding:9px 9px 10px; position:relative; overflow:hidden;
-    display:flex; flex-direction:column; min-height:0;
+    display:flex; flex-direction:column; min-height:0; max-height:100%;
     background:linear-gradient(180deg,#ffffff 0%,#fff7fc 60%,#faf3ff 100%);
     box-shadow:0 0 0 2px #ffe0f0 inset, 0 1px 0 #fff inset, 0 8px 18px rgba(200,130,180,.14)}
   .cheer-title{font-family:var(--font-title); font-size:14px; color:#e07c9f; letter-spacing:-.2px;
     display:flex; align-items:center; gap:4px; padding:0 3px 6px}
-  /* 맨 위부터 차곡차곡 쌓는다(space-between 으로 위·아래로 벌어지지 않게). 최신 응원이 첫 줄. */
-  .cheer-list{flex:1 1 auto; display:flex; flex-direction:column; justify-content:flex-start; gap:6px; min-height:0}
+  /* 맨 위부터 차곡차곡 쌓는다(space-between 으로 위·아래로 벌어지지 않게). 최신 응원이 첫 줄.
+     30줄까지 쌓여도 #cheerCard 크기는 그대로 두고 목록 안만 부드럽게 세로 스크롤한다. */
+  .cheer-list{flex:1 1 auto; display:flex; flex-direction:column; justify-content:flex-start; gap:6px; min-height:0;
+    overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:#eebbd6 transparent; padding-right:2px}
+  .cheer-list::-webkit-scrollbar{width:5px}
+  .cheer-list::-webkit-scrollbar-track{background:transparent}
+  .cheer-list::-webkit-scrollbar-thumb{background:#eebbd6; border-radius:5px}
   .cheer-row{flex:0 0 auto; min-height:38px; display:flex; align-items:center; min-width:0; padding:3px 8px; border-radius:14px;
     background:#fff4f9; box-shadow:0 0 0 1.6px #ffe2ee inset}
   .cheer-row::before{content:"💗"; font-size:14px; margin-right:5px; flex:0 0 auto;
@@ -907,7 +913,7 @@
     .cal-card{grid-column:1 / -1}
     .done-card{grid-column:1 / -1; margin-top:0}
     .friends-btn{grid-column:1 / -1}
-    .cheer-card{grid-column:1 / -1}
+    .cheer-card{grid-column:1 / -1; max-height:358px}
     .weather-attr{grid-column:1 / -1}
     .board{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px}
     .cal-grid{max-width:430px; margin:0 auto}
@@ -967,7 +973,7 @@
     .mon-name{font-size:14.5px}
   }
   /* 높이가 낮은 가로 화면(높이 819 이하: 주소창·상태바·네비바를 뺀 태블릿 가로 포함): 왼쪽 사이드바가
-     스크롤 없이 한 화면에 들어오게 압축(친구들 버튼·응원 6줄·간단 주간 날씨까지 포함).
+     스크롤 없이 한 화면에 들어오게 압축(친구들 버튼·응원 칸(목록 안 스크롤)·간단 날씨까지 포함).
      820px 이상(아이패드 가로·데스크톱)은 위 규칙 그대로라 화면이 달라지지 않는다. */
   @media (min-width:961px) and (max-height:819px){
     .side{gap:4px}
@@ -3045,8 +3051,9 @@
     hwaiting: { label: '화이팅', msg: '화이팅!' }
   };
   var CHEERS_ID = 'cheers';
-  var CHEER_MAX = 100;
-  var CHEER_SHOW = 6;
+  /* 전체 공용 저장 상한: 4가족이 각자 30개씩 받아도 잘리지 않게 넉넉히(30×4=120 이상) */
+  var CHEER_MAX = 150;
+  var CHEER_SHOW = 30;
   var CHEER_LOCAL_KEY = PFX + 'cheers';
   var CHEERS = { list: [], loaded: false, lastPullAt: 0, lastError: '', pushes: 0, pushing: false };
   var FRIENDS = { open: false, pick: null, mons: {}, loadedAt: 0, lastError: '', lastFetch: '' };
@@ -3124,7 +3131,8 @@
     try { localStorage.setItem(CHEER_LOCAL_KEY, JSON.stringify(CHEERS.list)); } catch (e) {}
   }
 
-  /* 왼쪽 '친구들의 응원' 상자: 우리 집 아이들에게 온 응원만 최신순 최대 6줄 */
+  /* 왼쪽 '친구들의 응원' 상자: 우리 집 아이들에게 온 응원만 최신순 최대 30줄(넘치면 목록 안에서 세로 스크롤) */
+  var CHEER_LAST_HTML = null;
   function renderCheerBox() {
     var listEl = document.getElementById('cheerList');
     if (!listEl) return;
@@ -3143,7 +3151,12 @@
                 '</span></div>';
       });
     }
+    /* 같은 내용이면 다시 그리지 않는다(주기적으로 다시 읽을 때 스크롤 위치가 맨 위로 튀지 않게) */
+    if (html === CHEER_LAST_HTML) return;
+    CHEER_LAST_HTML = html;
+    var keepTop = listEl.scrollTop;
     listEl.innerHTML = html;
+    listEl.scrollTop = keepTop;
   }
 
   /* 서버의 공용 응원 목록을 읽어 로컬과 합친다 */
