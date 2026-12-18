@@ -158,23 +158,25 @@
     display:flex; align-items:center; gap:4px; padding:0 3px 6px}
   /* 맨 위부터 차곡차곡 쌓는다(space-between 으로 위·아래로 벌어지지 않게). 최신 응원이 첫 줄.
      30줄까지 쌓여도 #cheerCard 크기는 그대로 두고 목록 안만 부드럽게 세로 스크롤한다. */
-  .cheer-list{flex:1 1 auto; display:flex; flex-direction:column; justify-content:flex-start; gap:6px; min-height:0;
+  .cheer-list{flex:1 1 auto; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; min-height:0;
     overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
     scrollbar-width:thin; scrollbar-color:#eebbd6 transparent; padding-right:2px}
   .cheer-list::-webkit-scrollbar{width:5px}
   .cheer-list::-webkit-scrollbar-track{background:transparent}
   .cheer-list::-webkit-scrollbar-thumb{background:#eebbd6; border-radius:5px}
-  .cheer-row{flex:0 0 auto; min-height:38px; display:flex; align-items:center; min-width:0; padding:3px 8px; border-radius:14px;
+  /* 목록 안 스크롤이라 한 화면에 6줄을 구겨 넣지 않고, 줄마다 위아래 여백과 글씨를 시원하게(2026-12-18).
+     글씨는 사이드바 폭에 맞춰 부드럽게 커진다(clamp) — 좁은 사이드바에서 긴 응원이 '…'로 잘리지 않게. */
+  .cheer-row{flex:0 0 auto; min-height:56px; display:flex; align-items:center; min-width:0; padding:9px 11px; border-radius:15px;
     background:#fff4f9; box-shadow:0 0 0 1.6px #ffe2ee inset}
-  .cheer-row::before{content:"💗"; font-size:14px; margin-right:5px; flex:0 0 auto;
+  .cheer-row::before{content:"💗"; font-size:17px; margin-right:7px; flex:0 0 auto;
     filter:drop-shadow(0 1px 1px rgba(200,120,170,.3))}
   .cheer-row.k-hwaiting::before{content:"🔥"}
-  .cheer-row .ch-tx{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto}
-  .cheer-row .ch-l1{font-size:14px; line-height:1.15; color:#7a6494; letter-spacing:-.3px;
+  .cheer-row .ch-tx{display:flex; flex-direction:column; gap:3px; min-width:0; flex:1 1 auto}
+  .cheer-row .ch-l1{font-size:clamp(14.5px,1.32vw,15.5px); line-height:1.25; color:#7a6494; letter-spacing:-.3px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .cheer-row .ch-l2{font-size:13px; line-height:1.15; color:#33425d; letter-spacing:-.3px;
+  .cheer-row .ch-l2{font-size:clamp(13px,1.23vw,14.5px); line-height:1.25; color:#33425d; letter-spacing:-.3px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .cheer-row .ch-time{font-size:10.5px; color:#8fa2b9; letter-spacing:0}
+  .cheer-row .ch-time{font-size:11px; color:#8fa2b9; letter-spacing:0}
   .cheer-empty{flex:1; min-height:170px; display:flex; align-items:center; justify-content:center; text-align:center;
     font-size:12px; line-height:1.4; color:#b79ab6; letter-spacing:-.2px}
 
@@ -948,10 +950,19 @@
     .dn .c{width:34px; height:34px; font-size:18px}
     .friends-btn{padding:12px 8px; font-size:17px}
     .cheer-title{font-size:15px}
-    .cheer-row{min-height:42px; padding:4px 9px}
-    .cheer-row .ch-l1{font-size:14.5px}
-    .cheer-row .ch-l2{font-size:13.5px}
+    .cheer-list{gap:8px}
+    .cheer-row{min-height:56px; padding:9px 11px}
+    .cheer-row::before{font-size:17px; margin-right:7px}
+    .cheer-row .ch-tx{gap:3px}
+    .cheer-row .ch-l1{font-size:clamp(14.5px,1.32vw,15.5px); line-height:1.25}
+    .cheer-row .ch-l2{font-size:clamp(13px,1.23vw,14.5px); line-height:1.25}
     .cheer-row .ch-time{font-size:11px}
+  }
+  /* 아주 좁은 세로형(폭 961~975 · 높이 820↑): 사이드바가 230px 안팎이라 글씨는 그대로 두고 좌우 여백만 줄여
+     가장 긴 응원도 '…' 없이 들어가게 한다 */
+  @media (min-width:961px) and (max-width:975px) and (min-height:820px){
+    .cheer-row{padding:9px 7px}
+    .cheer-row::before{margin-right:4px}
   }
   /* 카드가 넓게 확보되는 화면에서만 글자를 키운다(좁은 4열에서 줄바꿈이 깨지지 않게) */
   @media (min-width:1240px) and (min-height:680px){
@@ -998,12 +1009,13 @@
     .friends-btn{padding:8px 6px; font-size:14px; border-radius:20px; gap:4px}
     .cheer-card{padding:5px 6px 6px; border-radius:18px}
     .cheer-title{font-size:12px; padding:0 2px 4px; gap:3px}
-    .cheer-list{gap:4px}
-    .cheer-row{min-height:30px; padding:3px 6px; border-radius:11px}
-    .cheer-row::before{font-size:12px; margin-right:4px}
-    .cheer-row .ch-l1{font-size:12.5px; line-height:1.1; letter-spacing:-.3px}
-    .cheer-row .ch-l2{font-size:11.5px; line-height:1.1; letter-spacing:-.3px}
-    .cheer-row .ch-time{font-size:9px}
+    .cheer-list{gap:6px}
+    .cheer-row{min-height:46px; padding:7px 9px; border-radius:13px}
+    .cheer-row::before{font-size:15px; margin-right:6px}
+    .cheer-row .ch-tx{gap:2px}
+    .cheer-row .ch-l1{font-size:14px; line-height:1.22; letter-spacing:-.3px}
+    .cheer-row .ch-l2{font-size:13px; line-height:1.22; letter-spacing:-.3px}
+    .cheer-row .ch-time{font-size:10px}
     .cheer-empty{min-height:100px; font-size:10px; line-height:1.25}
   }
 </style>
