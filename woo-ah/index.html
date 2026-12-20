@@ -683,21 +683,53 @@
   .dex-fam-prog{font-family:var(--font-title); font-size:11.5px; color:#8aa6bf; background:#fff; border-radius:999px;
     padding:1px 8px; box-shadow:0 1px 3px rgba(90,130,170,.14)}
   .dex-fam-prog.full{color:#c98800; background:#fff6d6; box-shadow:0 1px 3px rgba(230,170,20,.28)}
-  .dex-fam-row{display:flex; flex-wrap:wrap; align-items:center; gap:3px}
-  .dex-item{width:70px; text-align:center; position:relative; padding:3px 2px 5px; border-radius:14px;
+  .dex-fam-row{display:flex; flex-wrap:wrap; align-items:center; gap:4px}
+  .dex-item{width:70px; text-align:center; position:relative; padding:3px 2px 6px; border-radius:14px;
     background:linear-gradient(180deg,#fff,#fbfdff); box-shadow:0 2px 6px rgba(90,120,150,.12)}
   .dex-item .art{width:58px; height:58px; display:block; margin:2px auto 0; background-repeat:no-repeat}
   .dex-no{position:absolute; top:3px; left:3px; font-size:9px; font-weight:800; color:#2b6699; background:#e4f1fd;
     border-radius:7px; padding:0 4px}
   .dex-name{font-size:11px; font-weight:800; color:#3b5470; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px}
   .dex-date{font-size:9.5px; color:#9aacbd; margin-top:1px}
+  .dex-stage{display:block; width:max-content; margin:2px auto 0; font-family:var(--font-title); font-size:8.5px; line-height:1.3;
+    color:#6b4fd0; background:#f1ebff; border-radius:999px; padding:1px 7px}
+  .dex-item.locked .dex-stage{color:#8fa2b6; background:#eaf1f7}
   .dex-item.now{box-shadow:0 0 0 2px #6fbdf0 inset, 0 3px 8px rgba(90,160,220,.24); background:linear-gradient(180deg,#f4fbff,#eaf6ff)}
   .dex-tag{display:inline-block; font-size:8.5px; font-weight:800; color:#fff; background:#4a95f5; border-radius:7px; padding:1px 4px; margin-top:2px}
   .dex-item.locked{background:repeating-linear-gradient(135deg,#f6fafd,#f6fafd 5px,#f0f6fb 5px,#f0f6fb 10px);
     box-shadow:0 0 0 1.5px #e8f0f7 inset}
   .dex-item.locked .art{filter:brightness(0) saturate(0) opacity(.11)}
   .dex-item.locked .dex-name{color:#b0c2d2}
-  .dex-arrow{color:#c2d6e6; font-size:11px; padding:0; flex:0 0 auto; width:9px; text-align:center}
+  .dex-arrow{color:#9fbfdc; font-size:14px; line-height:1; padding:0; flex:0 0 auto; width:15px; text-align:center}
+  /* 갈래 진화: 같은 단계에 2마리 이상이면 한 세로 열(.dex-stage-col) 안에 위아래로 나란히 */
+  .dex-branch-group{display:flex; align-items:center; gap:4px; flex:0 0 auto}
+  .dex-stage-col{display:flex; flex-direction:column; gap:6px; flex:0 0 auto}
+  .dex-stage-col.many{display:grid; grid-template-columns:repeat(2,158px); gap:6px}
+  .dex-fork{flex:0 0 auto; width:15px; align-self:stretch; display:flex; flex-direction:column; justify-content:space-between;
+    align-items:center; padding:11px 0; color:#a78bfa; font-size:13px; line-height:1; font-weight:800}
+  .dex-fork.par{justify-content:space-around; padding:7px 0}
+  .dex-fork i{font-style:normal}
+  .dex-item.branch{width:158px; display:flex; align-items:center; gap:6px; text-align:left; padding:4px 6px 4px 8px; min-height:52px;
+    background:linear-gradient(180deg,#fdfcff,#f6f2ff); box-shadow:0 0 0 1.5px #eadffb inset, 0 2px 6px rgba(110,90,150,.10)}
+  .dex-item.branch .art{width:42px; height:42px; margin:0; flex:0 0 auto}
+  .dex-item.branch .dex-no{top:2px; left:2px; font-size:8px; padding:0 3px}
+  .dex-item.branch .dex-binfo{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; align-items:flex-start}
+  .dex-item.branch .dex-name{max-width:100%; font-size:11px; padding:0}
+  .dex-item.branch .dex-stage{margin:1px 0 0}
+  .dex-item.branch .dex-date{margin-top:0; font-size:9px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dex-item.branch .dex-tag{margin-top:1px}
+  .dex-item.branch.now{background:linear-gradient(180deg,#f4fbff,#eaf6ff);
+    box-shadow:0 0 0 2px #6fbdf0 inset, 0 3px 8px rgba(90,160,220,.24)}
+  .dex-item.branch.locked{background:#f8fbff; border:1.6px dashed #cbdcec; box-shadow:none; padding:3px 6px 3px 7px}
+  .dex-item.branch.locked .art{filter:brightness(0) saturate(0) opacity(.15)}
+  .dex-item.branch.locked .dex-name{color:#94a8bc}
+  @media (max-width:560px){
+    .dex-grid{padding:4px 10px 20px}
+    .dex-fam{padding:8px 8px 9px}
+    .dex-branch-group.many{flex-basis:100%}
+    .dex-branch-group.many .dex-stage-col.many{flex:1 1 auto; min-width:0; width:100%; grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dex-branch-group.many .dex-item.branch{width:100%}
+  }
   .dex-empty{width:70px; height:92px; border-radius:14px; display:flex; flex-direction:column;
     align-items:center; justify-content:center; color:#c3d6e6; font-size:20px; gap:2px;
     background:repeating-linear-gradient(135deg,#f7fbff,#f7fbff 5px,#eff6fc 5px,#eff6fc 10px); box-shadow:0 0 0 1.5px #e2ecf5 inset}
@@ -4201,54 +4233,121 @@
     });
 
     var total = st.dex.length;
+    var anyBranch = fams.some(function (f) {
+      var seenStage = {}, br = false;
+      (CHAIN_MONS[f.id] || []).forEach(function (p) {
+        var s = p.s || 1;
+        if (seenStage[s]) br = true;
+        seenStage[s] = 1;
+      });
+      return br;
+    });
     document.getElementById('dexTitle').textContent = '📖 ' + m.name + '의 포켓몬 도감';
     document.getElementById('dexSub').textContent =
-      '✦ 지금까지 만난 친구들 ' + total + '마리 · 계열 ' + fams.length + '개 ✦';
+      '✦ 지금까지 만난 친구들 ' + total + '마리 · 계열 ' + fams.length + '개 ✦' +
+      (anyBranch ? ' 갈래 진화는 위아래로 나란히!' : '');
 
     var grid = document.getElementById('dexGrid');
     grid.innerHTML = '';
     fams.forEach(function (f) {
       var members = CHAIN_MONS[f.id] || [];
       var got = members.filter(function (p) { return owned[p.id]; }).length;
+      var entries = {};
+      st.dex.forEach(function (e) { entries[e.id] = e; });
+
+      /* 단계(p.s)별로 묶는다 — 같은 단계에 2마리 이상이면 갈래 진화 */
+      var groups = [];
+      members.forEach(function (p) {
+        var s = p.s || 1;
+        var g = null;
+        for (var i = 0; i < groups.length; i++) if (groups[i].stage === s) g = groups[i];
+        if (!g) { g = { stage: s, mons: [] }; groups.push(g); }
+        g.mons.push(p);
+      });
+      groups.sort(function (a, b) { return a.stage - b.stage; });
+      var isBranch = groups.some(function (g) { return g.mons.length > 1; });
+
       var box = document.createElement('div');
-      box.className = 'dex-fam';
+      box.className = 'dex-fam' + (isBranch ? ' branch' : '');
+      box.setAttribute('data-family', f.id);
       var rootKo = BY_ID[f.root] ? BY_ID[f.root].ko : '';
       var head = document.createElement('div');
       head.className = 'dex-fam-head';
-      head.innerHTML = '<span class="dex-fam-name">' + escapeHtml(rootKo) + ' 가족</span>' +
+      head.innerHTML = '<span class="dex-fam-name">' + escapeHtml(rootKo) + ' 계열' + (isBranch ? ' (갈래 진화)' : '') + '</span>' +
         '<span class="dex-fam-prog' + (got === members.length ? ' full' : '') + '">' +
         (got === members.length ? '★ ' : '') + got + ' / ' + members.length + '</span>';
       box.appendChild(head);
 
       var row = document.createElement('div');
-      row.className = 'dex-fam-row';
-      members.forEach(function (p, i) {
-        if (i > 0) {
-          var arrow = document.createElement('span');
-          arrow.className = 'dex-arrow';
-          arrow.textContent = '➜';
-          row.appendChild(arrow);
-        }
-        var entry = null;
-        st.dex.forEach(function (e) { if (e.id === p.id) entry = e; });
+      row.className = 'dex-fam-row' + (isBranch ? ' branch' : '');
+
+      function dexItem(p, branch) {
+        var entry = entries[p.id] || null;
         var isNow = st.mon.pokemon === p.id;
+        var stagePill = '<span class="dex-stage">' + (p.s || 1) + '단계</span>';
         var div = document.createElement('div');
+        div.setAttribute('data-id', p.id);
+        div.setAttribute('data-stage', p.s || 1);
         if (entry) {
-          div.className = 'dex-item' + (isNow ? ' now' : '');
-          div.innerHTML =
-            '<span class="dex-no">#' + entry.no + '</span>' +
-            '<div class="art ' + artCls(p) + '" role="img" aria-label="' + escapeHtml(p.ko) + '"></div>' +
+          div.className = 'dex-item' + (branch ? ' branch' : '') + (isNow ? ' now' : '');
+          var info =
             '<div class="dex-name">' + escapeHtml(p.ko) + '</div>' +
+            stagePill +
             '<div class="dex-date">' + shortDate(entry.date) + (entry.n > 1 ? ' · ' + entry.n + '번' : '') + '</div>' +
             (isNow ? '<span class="dex-tag">키우는 중!</span>' : '');
+          if (branch) {
+            div.innerHTML = '<span class="dex-no">#' + entry.no + '</span>' +
+              '<div class="art ' + artCls(p) + '" role="img" aria-label="' + escapeHtml(p.ko) + '"></div>' +
+              '<div class="dex-binfo">' + info + '</div>';
+          } else {
+            div.innerHTML = '<span class="dex-no">#' + entry.no + '</span>' +
+              '<div class="art ' + artCls(p) + '" role="img" aria-label="' + escapeHtml(p.ko) + '"></div>' + info;
+          }
         } else {
-          div.className = 'dex-item locked';
-          div.innerHTML =
-            '<div class="art ' + artCls(p) + '"></div>' +
-            '<div class="dex-name">? ? ?</div>' +
-            '<div class="dex-date">아직 몰라요</div>';
+          div.className = 'dex-item locked' + (branch ? ' branch' : '');
+          var linfo = '<div class="dex-name">?</div>' + stagePill;
+          if (branch) {
+            div.innerHTML = '<div class="art ' + artCls(p) + '"></div>' +
+              '<div class="dex-binfo">' + linfo + '</div>';
+          } else {
+            div.innerHTML = '<div class="art ' + artCls(p) + '"></div>' + linfo;
+          }
         }
-        row.appendChild(div);
+        return div;
+      }
+
+      function connector(prevCount, nextCount) {
+        var c = document.createElement('span');
+        if (nextCount === 1) {
+          c.className = 'dex-arrow';
+          c.textContent = '→';
+        } else if (prevCount === 1) {
+          c.className = 'dex-fork';
+          c.innerHTML = '<i>↗</i><i>↘</i>';
+        } else {
+          c.className = 'dex-fork par';
+          c.innerHTML = '<i>→</i><i>→</i>';
+        }
+        return c;
+      }
+
+      groups.forEach(function (g, gi) {
+        var prev = gi > 0 ? groups[gi - 1] : null;
+        if (g.mons.length === 1) {
+          if (prev) row.appendChild(connector(prev.mons.length, 1));
+          row.appendChild(dexItem(g.mons[0], false));
+          return;
+        }
+        /* 같은 단계의 갈래들: 한 세로 열에 위아래로 나란히 (4마리 이상은 2열 미니 그리드) */
+        var many = g.mons.length >= 4;
+        var grp = document.createElement('div');
+        grp.className = 'dex-branch-group' + (many ? ' many' : '');
+        if (prev) grp.appendChild(connector(prev.mons.length, g.mons.length));
+        var col = document.createElement('div');
+        col.className = 'dex-stage-col' + (many ? ' many' : '');
+        g.mons.forEach(function (p) { col.appendChild(dexItem(p, true)); });
+        grp.appendChild(col);
+        row.appendChild(grp);
       });
       box.appendChild(row);
       grid.appendChild(box);
