@@ -4365,6 +4365,29 @@
       '</div>';
     grid.appendChild(empty);
     document.getElementById('dexOverlay').classList.add('open');
+    /* 도감을 열면 지금 키우는 포켓몬이 스크롤 영역 세로 가운데에 오도록 맞춘다 */
+    centerDexOnNow();
+    requestAnimationFrame(function () {
+      if (document.getElementById('dexOverlay').classList.contains('open')) centerDexOnNow();
+    });
+  }
+
+  /* 현재 키우는 포켓몬(.dex-item.now)의 중심을 도감 스크롤 상자(.dex-sheet) 세로 가운데로.
+     scrollIntoView({behavior:'instant'}) 는 옛 Safari 에서 옵션을 무시하고 부드럽게 굴러가거나
+     페이지 전체를 스크롤하기도 해서, 스크롤 요소의 scrollTop 을 직접 계산해 바로 옮긴다(애니메이션 없음).
+     맨 위·맨 아래 근처면 0 ~ scrollHeight - clientHeight 로 자연스럽게 잘리고,
+     키우는 포켓몬이 도감 목록에 없는 예외 상황이면 맨 위(0)로 되돌린다. */
+  function centerDexOnNow() {
+    var sheet = document.querySelector('#dexOverlay .dex-sheet');
+    if (!sheet) return;
+    var now = sheet.querySelector('.dex-item.now');
+    if (!now) { sheet.scrollTop = 0; return; }
+    var sr = sheet.getBoundingClientRect();
+    var nr = now.getBoundingClientRect();
+    var centerY = (nr.top - sr.top) + sheet.scrollTop + nr.height / 2;  /* 도감 내용 안에서의 중심 */
+    var max = Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+    var want = centerY - sheet.clientHeight / 2;
+    sheet.scrollTop = Math.max(0, Math.min(max, Math.round(want)));
   }
 
   /* ---------------- celebrate (무대는 위쪽 revealEvolution 이 연다) ---------------- */
