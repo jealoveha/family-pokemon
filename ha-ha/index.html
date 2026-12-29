@@ -1234,6 +1234,239 @@
     body.theme-xmas .xmas-flake, body.theme-xmas .xmas-dot{top:var(--xtop, 40vh); transform:none}
     body.theme-xmas .xmas-bokeh{opacity:.24}
   }
+
+  /* ================= ❄️ 겨울 원더랜드 & 눈사람 테마 (2026-12-30 · B안 + 사용자 요청 반영) =================
+     템플릿 맨 위 스크립트의 WINTER_THEME 플래그가 true 일 때만 body 에 theme-winter 클래스가 붙는다.
+     모든 스타일은 body.theme-winter 아래에만 있으므로, 플래그를 false 로 바꿔 다시 빌드하면
+     아래 규칙은 하나도 적용되지 않아 원래 화면(또는 크리스마스 테마)으로 돌아간다.
+     쌓임 순서: 배경 눈·보케(0) < 눈 언덕(1) < 눈사람·소나무(2) < #app 카드·버튼(5)
+               < 상단 겨울 조명 가랜드(35) < 모달(.overlay 60) < 별 비행(70)·토스트(80)·응원 하트(85) < 진화/뽑기 무대(9999) */
+  body.theme-winter{
+    background-color:#e6f6ff;
+    background-image:
+      radial-gradient(900px 540px at 8% -10%, #ffffff 0%, rgba(255,255,255,0) 62%),
+      radial-gradient(760px 480px at 94% 2%, rgba(186,230,253,.50) 0%, rgba(186,230,253,0) 60%),
+      radial-gradient(circle at 10% 10%, rgba(125,211,252,.42), transparent 38%),
+      radial-gradient(circle at 90% 14%, rgba(167,243,208,.40), transparent 40%),
+      radial-gradient(circle at 50% 96%, rgba(224,242,254,.80), transparent 58%),
+      linear-gradient(180deg, #dcf2ff 0%, #eff9ff 48%, #e9fbf5 100%);
+  }
+  body.theme-winter::after{opacity:.35}
+
+  /* ---- 배경 눈송이 결정 · 함박눈 · 보케: 항상 카드·글씨·버튼 뒤(z-index:0) ---- */
+  body.theme-winter .w-bg{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  body.theme-winter .w-flake, body.theme-winter .w-dot{position:absolute; display:block; left:0; top:-10vh;
+    animation:wFall var(--wd, 36s) linear infinite; animation-delay:var(--wdel, 0s)}
+  body.theme-winter .w-flake{color:#fff; filter:drop-shadow(0 1px 2px rgba(56,189,248,.34))}
+  body.theme-winter .w-flake svg{width:100%; height:100%; display:block}
+  body.theme-winter .w-dot{background:#fff; border-radius:50%; box-shadow:0 1px 3px rgba(56,189,248,.32)}
+  body.theme-winter .w-bk{position:absolute; border-radius:50%; pointer-events:none; filter:blur(18px);
+    animation:wBokeh 8s ease-in-out infinite alternate}
+  @keyframes wFall{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--wsway, 0px), 125vh, 0)}}
+  @keyframes wBokeh{0%{opacity:.45}100%{opacity:.85}}
+  @keyframes wTw{0%,100%{opacity:1}50%{opacity:.42}}
+
+  /* ---- 하단 소복한 눈 언덕 ---- */
+  body.theme-winter .w-hills{position:fixed; left:0; right:0; bottom:0; height:84px; pointer-events:none; z-index:1}
+  body.theme-winter .w-hills svg{width:100%; height:100%; display:block}
+
+  /* ---- 겨울 눈사람 · 눈 덮인 소나무 (카드·버튼 뒤 z-index:2 — 글씨·버튼을 절대 가리지 않는다) ---- */
+  body.theme-winter .w-snowman-l, body.theme-winter .w-snowman-r,
+  body.theme-winter .w-pine-l, body.theme-winter .w-pine-r{
+    position:fixed; bottom:0; pointer-events:none; z-index:2;
+    filter:drop-shadow(0 3px 6px rgba(14,165,233,.22));
+  }
+  body.theme-winter .w-snowman-l{left:6px; width:80px; height:90px}
+  body.theme-winter .w-snowman-r{right:8px; width:63px; height:72px}
+  body.theme-winter .w-pine-l{left:80px; width:42px; height:54px; opacity:.92}
+  body.theme-winter .w-pine-r{right:64px; width:48px; height:62px; opacity:.95}
+  body.theme-winter .w-snowman-l svg, body.theme-winter .w-snowman-r svg,
+  body.theme-winter .w-pine-l svg, body.theme-winter .w-pine-r svg{width:100%; height:100%; display:block}
+
+  /* ---- 상단 겨울 조명 가랜드 ---- */
+  body.theme-winter .w-garland{position:fixed; top:0; left:0; width:100%; display:block; pointer-events:none; z-index:35;
+    filter:drop-shadow(0 3px 8px rgba(14,165,233,.20))}
+  body.theme-winter .wb{animation:wTw 3.4s ease-in-out infinite}
+
+  /* ---- #app 여백: 위 가랜드 자리 · 아래 눈사람이 서는 눈밭 자리 ---- */
+  body.theme-winter #app{
+    z-index:5;
+    padding-top:calc(30px + env(safe-area-inset-top, 0px));
+    padding-bottom:calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---- 날짜 위 ❄️ HAPPY NEW YEAR 배지 ---- */
+  body.theme-winter .dateline .dl-text{display:flex; flex-direction:column; align-items:flex-start; gap:1px}
+  body.theme-winter .w-badge{
+    display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+    padding:1px 9px 2px; border-radius:999px;
+    background:linear-gradient(135deg,#0284c7,#14b8a6); color:#fff;
+    font-family:var(--font-title); font-size:10px; letter-spacing:.3px; line-height:1.35;
+    border:1.5px solid #e0f2fe; box-shadow:0 3px 10px rgba(14,165,233,.28);
+  }
+  body.theme-winter .dateline .y{color:#3f7ea8}
+  body.theme-winter .dateline .d{color:#14568a; text-shadow:0 2px 0 rgba(255,255,255,.92), 0 6px 14px rgba(40,120,180,.18)}
+
+  /* ---- 사이드바 박스 3개 ---- */
+  body.theme-winter .cal-card{
+    overflow:visible;
+    background:linear-gradient(180deg,#ffffff 0%,#f4fbff 100%);
+    box-shadow:0 0 0 2px #d6efff inset, 0 1px 0 #fff inset, 0 10px 22px rgba(14,165,233,.13);
+  }
+  body.theme-winter .done-card{overflow:visible}
+  body.theme-winter .done-card:not(.all){
+    background:linear-gradient(180deg,#ffffff 0%,#f2fbff 100%);
+    box-shadow:0 0 0 2px #d6efff inset, 0 1px 0 #fff inset, 0 10px 22px rgba(14,165,233,.12);
+  }
+  body.theme-winter .done-card.all{
+    box-shadow:0 0 0 2px #ffe6a3 inset, 0 1px 0 #fff inset, 0 10px 22px rgba(230,170,20,.18), 0 0 0 4px rgba(255,255,255,.75);
+  }
+  body.theme-winter .cheer-card{
+    overflow:visible;
+    background:linear-gradient(180deg,#ffffff 0%,#f3fbff 70%,#eefbf6 100%);
+    box-shadow:0 0 0 2px #d6efff inset, 0 1px 0 #fff inset, 0 10px 22px rgba(14,165,233,.12);
+  }
+
+  /* ---- ❄️ 친구들 포켓몬 보러가기 ⛄ (아이스블루 → 민트)
+     이모지는 ::before/::after 로 그려서 버튼의 textContent 는 기존 '친구들 포켓몬 보러가기' 그대로 유지한다. */
+  body.theme-winter .friends-btn{
+    position:relative; overflow:visible;
+    background:linear-gradient(135deg,#0ea5e9 0%,#34d399 100%);
+    color:#fff !important;
+    box-shadow:0 0 0 2.5px #ffffff, 0 4px 0 #0e7fa8, 0 10px 18px rgba(14,165,233,.30);
+    text-shadow:0 1.5px 1px rgba(8,84,130,.35);
+  }
+  body.theme-winter .friends-btn::before, body.theme-winter .friends-btn::after{
+    font-style:normal; font-size:.86em; line-height:1; flex:0 0 auto;
+    filter:drop-shadow(0 1px 1px rgba(8,84,130,.30));
+  }
+  body.theme-winter .friends-btn::before{content:"❄️"}
+  body.theme-winter .friends-btn::after{content:"⛄"}
+  body.theme-winter .friends-btn:active{
+    transform:translateY(3px) scale(.99);
+    box-shadow:0 0 0 2.5px #ffffff, 0 1px 0 #0e7fa8, 0 4px 10px rgba(14,165,233,.26);
+  }
+
+  /* ---- 가족 카드 4장 ---- */
+  body.theme-winter .card:not(.deleting){
+    overflow:visible;
+    box-shadow:0 0 0 3px #ffffff inset, 0 0 0 4.8px var(--border) inset,
+      0 16px 32px rgba(14,110,170,.20), 0 3px 0 rgba(255,255,255,.55);
+  }
+
+  /* ---- 소복하게 쌓인 눈 캡 (카드·박스·친구들 버튼 위쪽 가장자리) ---- */
+  body.theme-winter .w-cap{position:absolute; pointer-events:none; z-index:6;
+    filter:drop-shadow(0 2px 3px rgba(56,189,248,.30))}
+  body.theme-winter .w-cap svg{width:100%; height:100%; display:block}
+  body.theme-winter .card > .w-cap{top:-12px; left:6px; right:6px; height:20px}
+  body.theme-winter #calCard > .w-cap, body.theme-winter #doneCard > .w-cap, body.theme-winter #cheerCard > .w-cap{
+    top:-4px; left:14px; right:14px; height:12px;
+  }
+  body.theme-winter #friendsBtn > .w-cap{top:-6px; left:14px; right:14px; height:12px; z-index:3}
+
+  /* ---- 카드·박스 위쪽 미니 겨울 조명 줄 ---- */
+  body.theme-winter .w-mini{
+    position:absolute; top:-11px; left:7%; width:86%; height:16px; display:block;
+    pointer-events:none; z-index:8;
+  }
+
+  /* ---- + 할일 추가 · 삭제 버튼 위에 소복이 쌓인 눈 (글자·클릭은 그대로) ---- */
+  body.theme-winter .add-btn, body.theme-winter .del-btn{position:relative; overflow:visible}
+  body.theme-winter .add-btn::before, body.theme-winter .del-btn::before{
+    content:""; position:absolute; pointer-events:none; z-index:2;
+    background-position:center; background-repeat:no-repeat; background-size:100% 100%;
+    filter:drop-shadow(0 1px 2px rgba(14,120,180,.30));
+  }
+  body.theme-winter .add-btn::before{
+    top:-6px; left:7px; right:7px; height:11px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 126 11' preserveAspectRatio='none'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='9' cy='6' r='4.2'/%3E%3Ccircle cx='22' cy='4.6' r='4.4'/%3E%3Ccircle cx='38' cy='5' r='4.8'/%3E%3Ccircle cx='55' cy='4.4' r='4.6'/%3E%3Ccircle cx='72' cy='5' r='4.8'/%3E%3Ccircle cx='89' cy='4.6' r='4.5'/%3E%3Ccircle cx='104' cy='5' r='4.6'/%3E%3Ccircle cx='117' cy='6' r='4.1'/%3E%3Crect x='1' y='3' width='124' height='7.4' rx='3.7'/%3E%3C/g%3E%3Cpath d='M5,9.6 Q20,11 36,9.6 T68,9.6 T100,9.6 T121,9.6' fill='none' stroke='%23c7e8fb' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  body.theme-winter .del-btn::before{
+    top:-5px; left:5px; right:5px; height:9px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 9' preserveAspectRatio='none'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='6' cy='5' r='3.4'/%3E%3Ccircle cx='16' cy='3.8' r='3.6'/%3E%3Ccircle cx='27' cy='4' r='3.8'/%3E%3Ccircle cx='37' cy='3.8' r='3.5'/%3E%3Ccircle cx='44' cy='5' r='3.2'/%3E%3Crect x='1' y='2.4' width='46' height='6' rx='3'/%3E%3C/g%3E%3Cpath d='M4,7.7 Q14,8.8 25,7.7 T44,7.7' fill='none' stroke='%23c7e8fb' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  /* ---- 넓은 세로 화면(높이 820↑): 사이드바를 살짝 조여 아래 눈밭 자리를 확보 ---- */
+  @media (min-width:961px) and (min-height:820px){
+    body.theme-winter .side{gap:3px}
+    body.theme-winter .dateline .dl-text{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:6px; row-gap:1px}
+    body.theme-winter .dateline .d{flex-basis:100%}
+    body.theme-winter .w-badge{font-size:9px; padding:1px 7px 1px; letter-spacing:0; gap:3px}
+    body.theme-winter .cal-card{padding:8px 11px 8px}
+    body.theme-winter .cal-head{padding-bottom:4px}
+    body.theme-winter .cal-month{font-size:16px}
+    body.theme-winter .cal-day{height:24px; width:27px; font-size:12.5px}
+    body.theme-winter .done-card{padding:7px 13px 8px}
+    body.theme-winter .done-names{margin-top:4px}
+    body.theme-winter .dn{gap:4px}
+    body.theme-winter .dn .c{width:29px; height:29px; font-size:16px}
+    body.theme-winter .friends-btn{padding:10px 8px}
+  }
+
+  /* ---- 낮은 가로 태블릿 (높이 680~819 · 너비 961 이상): 눈사람 축소 + 눈밭 자리 확보 ---- */
+  @media (min-width:961px) and (min-height:680px) and (max-height:819px){
+    body.theme-winter #app{
+      padding-top:calc(22px + env(safe-area-inset-top, 0px));
+      padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+    body.theme-winter .side{gap:3px}
+    body.theme-winter .dateline .dl-text{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:6px; row-gap:0}
+    body.theme-winter .dateline .d{flex-basis:100%}
+    body.theme-winter .w-badge{font-size:9px; padding:0 7px 1px}
+    body.theme-winter .w-snowman-l{left:5px; width:59px; height:66px}
+    body.theme-winter .w-snowman-r{right:7px; width:47px; height:54px}
+    body.theme-winter .w-pine-l{left:59px; width:34px; height:44px}
+    body.theme-winter .w-pine-r{right:51px; width:38px; height:49px}
+    body.theme-winter .w-hills{height:66px}
+    body.theme-winter #calCard > .w-cap, body.theme-winter #doneCard > .w-cap, body.theme-winter #cheerCard > .w-cap{
+      top:-4px; left:12px; right:12px; height:9px;
+    }
+    body.theme-winter #friendsBtn > .w-cap{top:-5px; left:12px; right:12px; height:10px}
+  }
+
+  /* ---- 아주 낮은 가로 화면 (높이 679 이하): 눈사람은 숨기고 눈 캡·조명만 ---- */
+  @media (min-width:961px) and (max-height:679px){
+    body.theme-winter #app{
+      padding-top:calc(20px + env(safe-area-inset-top, 0px));
+      padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    body.theme-winter .w-snowman-l, body.theme-winter .w-snowman-r,
+    body.theme-winter .w-pine-l, body.theme-winter .w-pine-r{display:none}
+    body.theme-winter .w-hills{height:56px}
+    body.theme-winter .dateline .dl-text{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:6px; row-gap:0}
+    body.theme-winter .dateline .d{flex-basis:100%}
+    body.theme-winter .w-badge{font-size:9px; padding:0 7px 1px}
+    body.theme-winter #calCard > .w-cap, body.theme-winter #doneCard > .w-cap, body.theme-winter #cheerCard > .w-cap{
+      top:-4px; left:12px; right:12px; height:8px;
+    }
+    body.theme-winter #friendsBtn > .w-cap{top:-5px; left:12px; right:12px; height:10px}
+  }
+
+  /* ---- 모바일 · 세로 태블릿 (너비 960 이하): 눈사람·소나무는 페이지 맨 아래 눈밭에 ---- */
+  @media (max-width:960px){
+    body.theme-winter{height:auto; min-height:100%; position:relative}
+    body.theme-winter #app{
+      padding-top:calc(44px + env(safe-area-inset-top, 0px));
+      padding-bottom:calc(124px + env(safe-area-inset-bottom, 0px));
+    }
+    body.theme-winter .w-garland{position:absolute}
+    body.theme-winter .w-hills{position:absolute; height:96px}
+    body.theme-winter .w-snowman-l{position:absolute; left:8px; bottom:2px; width:72px; height:81px}
+    body.theme-winter .w-snowman-r{position:absolute; right:10px; bottom:2px; width:55px; height:63px}
+    body.theme-winter .w-pine-l{position:absolute; left:78px; bottom:0; width:38px; height:49px}
+    body.theme-winter .w-pine-r{position:absolute; right:64px; bottom:0; width:42px; height:54px}
+    body.theme-winter .dateline .dl-text{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:6px; row-gap:0}
+    body.theme-winter .dateline .d{flex-basis:100%}
+    body.theme-winter .w-badge{font-size:9.5px}
+  }
+
+  /* ---- 움직임 줄이기 설정: 반짝임·눈 내림을 모두 멈추고 정적으로 보여 준다 ---- */
+  @media (prefers-reduced-motion:reduce){
+    body.theme-winter .wb, body.theme-winter .w-flake, body.theme-winter .w-dot,
+    body.theme-winter .w-bk{animation:none !important}
+    body.theme-winter .w-flake, body.theme-winter .w-dot{top:var(--wtop, 40vh); transform:none}
+    body.theme-winter .w-bk{opacity:.6}
+  }
 </style>
 <!-- 생성 CSS(포켓몬 이미지 · 계열별 칸 위치)는 항상 마지막에 온다 -->
 <style>/* ---- 완료 별 버튼 이미지(1~5점) — tools/star_art.py 생성 ---- */
@@ -1931,9 +2164,11 @@
 (function () {
   'use strict';
 
-  /* 🎄 크리스마스 조명 테마(2026-12-24 · A안) 켜기/끄기 플래그.
-     false 로 바꾸고 build.py 를 다시 실행하면 4개 페이지가 곧바로 원래 모습으로 돌아간다. */
-  var XMAS_THEME = true;
+  /* 🎄 크리스마스 조명 테마(2026-12-24 · A안) 켜기/끄기 플래그 — 2026-12-30 겨울 테마로 교체하며 비활성화(코드는 보존).
+     ❄️ 겨울 원더랜드 & 눈사람 테마(2026-12-30 · B안) 켜기/끄기 플래그.
+     값을 false 로 바꾸고 build.py 를 다시 실행하면 4개 페이지가 곧바로 원래 모습으로 돌아간다. */
+  var XMAS_THEME = false;
+  var WINTER_THEME = true;
 
   /* ---------------- data ---------------- */
   var DATA = window.POKEDEX_DATA || { pokemon: [], families: [] };
@@ -5073,6 +5308,311 @@
     });
   }
 
+
+  /* =====================================================================
+     ❄️ 겨울 원더랜드 & 눈사람 테마 (2026-12-30 · B안 확정 + 사용자 요청 반영)
+     - 켜고 끄기: 아래 WINTER_THEME 값만 바꾸고 build.py 를 다시 실행하면 된다.
+       false → body.theme-winter 클래스도 장식 DOM 도 만들지 않아 예전 화면 그대로.
+     - 장식은 모두 aria-hidden · pointer-events:none 이며, 눈사람·소나무는 #app(z-index:5) 보다 아래(2)라
+       글씨·버튼을 절대 가리지 않는다.
+     ===================================================================== */
+  var WINTER = { on: false, timer: 0 };
+  var W_LIGHTS = ['#38bdf8', '#ffffff', '#34d399', '#bae6fd', '#fef08a', '#a78bfa'];
+  var W_FLAKE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+    '<path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>' +
+    '<path d="M12 5l2.5 2M12 5L9.5 7M12 19l2.5-2M12 19l-2.5-2M5 12l2-2.5M5 12l2 2.5M19 12l-2-2.5M19 12l2 2.5"/></svg>';
+  /* 큰 눈사람 (파란 니트 모자 & 목도리) — tmp/render_winter_previews.py SNOWMAN_BIG_SVG */
+  var W_SNOWMAN_BIG_SVG = '<svg viewBox="0 0 96 108" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="48" cy="100" rx="34" ry="6" fill="#7dd3fc" opacity="0.28"/>' +
+    '<path d="M22,66 L6,52 M12,57 L9,49 M74,66 L90,52 M84,57 L87,49" stroke="#7c5a3c" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<circle cx="48" cy="76" r="24" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>' +
+    '<circle cx="48" cy="70" r="2.8" fill="#334155"/><circle cx="48" cy="80" r="2.8" fill="#334155"/>' +
+    '<circle cx="48" cy="40" r="18" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>' +
+    '<circle cx="38.5" cy="43" r="3.4" fill="#fda4af" opacity="0.55"/><circle cx="57.5" cy="43" r="3.4" fill="#fda4af" opacity="0.55"/>' +
+    '<circle cx="42.5" cy="37" r="2.3" fill="#0f172a"/><circle cx="53.5" cy="37" r="2.3" fill="#0f172a"/>' +
+    '<circle cx="43.3" cy="36.2" r="0.8" fill="#fff"/><circle cx="54.3" cy="36.2" r="0.8" fill="#fff"/>' +
+    '<polygon points="48,40 61,43 48,46" fill="#fb923c" stroke="#ea580c" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<path d="M43,49 Q48,53 53,49" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M31,54 Q48,60 65,54 L66,61 Q48,67 30,61 Z" fill="#0ea5e9" stroke="#0284c7" stroke-width="1.2"/>' +
+    '<path d="M55,58 L61,76 L53,77 L49,60 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>' +
+    '<path d="M53.5,73 L60,72.5" stroke="#e0f2fe" stroke-width="2"/>' +
+    '<path d="M31,30 C32,12 64,12 65,30 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1.4"/>' +
+    '<rect x="29" y="26" width="38" height="8" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/>' +
+    '<circle cx="48" cy="11" r="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.4"/></svg>';
+  /* 작은 눈사람 (민트 목도리 & 양동이 모자) — tmp/render_winter_previews.py SNOWMAN_SMALL_SVG */
+  var W_SNOWMAN_SMALL_SVG = '<svg viewBox="0 0 80 92" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="40" cy="85" rx="28" ry="5" fill="#7dd3fc" opacity="0.28"/>' +
+    '<path d="M18,56 L5,45 M62,56 L75,45" stroke="#7c5a3c" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<circle cx="40" cy="64" r="20" fill="#ffffff" stroke="#bae6fd" stroke-width="1.8"/>' +
+    '<circle cx="40" cy="61" r="2.3" fill="#334155"/><circle cx="40" cy="69" r="2.3" fill="#334155"/>' +
+    '<circle cx="40" cy="34" r="15" fill="#ffffff" stroke="#bae6fd" stroke-width="1.8"/>' +
+    '<circle cx="32" cy="37" r="2.8" fill="#fda4af" opacity="0.55"/><circle cx="48" cy="37" r="2.8" fill="#fda4af" opacity="0.55"/>' +
+    '<circle cx="35.5" cy="31.5" r="2" fill="#0f172a"/><circle cx="44.5" cy="31.5" r="2" fill="#0f172a"/>' +
+    '<polygon points="40,34 51,36.5 40,39" fill="#fb923c" stroke="#ea580c" stroke-width="0.7" stroke-linejoin="round"/>' +
+    '<path d="M36,41.5 Q40,44.5 44,41.5" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M26,45 Q40,51 54,45 L55,51 Q40,57 25,51 Z" fill="#10b981" stroke="#059669" stroke-width="1.1"/>' +
+    '<path d="M31,49 L27,63 L33,64 L36,51 Z" fill="#34d399" stroke="#059669" stroke-width="1.1"/>' +
+    '<path d="M28,22 L31,8 L49,8 L52,22 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.2"/>' +
+    '<rect x="23" y="20" width="34" height="5.5" rx="2.7" fill="#38bdf8" stroke="#0369a1" stroke-width="1.1"/>' +
+    '<rect x="29.5" y="16" width="21" height="3.2" fill="#bae6fd"/></svg>';
+  /* 눈 덮인 겨울 소나무 (빨간 초록 크리스마스 장식 없음) — tmp/render_winter_previews.py SNOW_PINE_SVG */
+  var W_PINE_SVG = '<svg viewBox="0 0 64 82" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="32" cy="77" rx="22" ry="4" fill="#7dd3fc" opacity="0.28"/>' +
+    '<rect x="27" y="64" width="10" height="14" rx="2" fill="#7c6352"/>' +
+    '<polygon points="32,8 14,34 50,34" fill="#0d9488"/>' +
+    '<polygon points="32,22 10,50 54,50" fill="#0f766e"/>' +
+    '<polygon points="32,36 6,66 58,66" fill="#115e59"/>' +
+    '<path d="M32,8 L22,23 Q27,20 32,24 Q37,20 42,23 Z" fill="#f0f9ff"/>' +
+    '<path d="M18,34 Q24,29 32,35 Q40,29 46,34 L48,38 Q40,34 32,39 Q24,34 16,38 Z" fill="#f0f9ff" opacity="0.96"/>' +
+    '<path d="M12,50 Q22,44 32,51 Q42,44 52,50 L54,54 Q42,49 32,55 Q22,49 10,54 Z" fill="#f0f9ff" opacity="0.96"/></svg>';
+
+  function winterRnd(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function winterQuad(p0x, p0y, cx, cy, p1x, p1y, t) {
+    var u = 1 - t;
+    return [u * u * p0x + 2 * u * t * cx + t * t * p1x, u * u * p0y + 2 * u * t * cy + t * t * p1y];
+  }
+  function winterBulb(x, y, c, r, delay) {
+    var cy = y + r * 1.45, g1 = r * 3.0, g2 = r * 1.85;
+    return '<g class="wb" style="animation-delay:-' + delay.toFixed(2) + 's">' +
+      '<circle cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + g1.toFixed(1) + '" fill="' + c + '" opacity="0.24"/>' +
+      '<circle cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + g2.toFixed(1) + '" fill="' + c + '" opacity="0.42"/>' +
+      '<rect x="' + (x - r * 0.55).toFixed(1) + '" y="' + (y - 1.4).toFixed(1) + '" width="' + (r * 1.1).toFixed(1) +
+        '" height="' + (r * 0.9).toFixed(1) + '" rx="1.4" fill="#64748b"/>' +
+      '<ellipse cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + r.toFixed(1) + '" ry="' + (r * 1.28).toFixed(1) +
+        '" fill="' + c + '" stroke="#e0f2fe" stroke-width="0.5"/>' +
+      '<ellipse cx="' + (x - r * 0.3).toFixed(1) + '" cy="' + (cy - r * 0.5).toFixed(1) + '" rx="' + (r * 0.3).toFixed(1) +
+        '" ry="' + (r * 0.45).toFixed(1) + '" fill="#ffffff" opacity="0.92"/></g>';
+  }
+
+  /* 상단 겨울 조명 가랜드 (아이스블루·화이트·민트·연하늘·펄 레몬·라벤더) */
+  function winterGarlandHtml(W, H) {
+    var swags = Math.max(3, Math.min(7, Math.round(W / 190)));
+    var seg = W / swags, yTop = 3, yEnd = 5, yCtl = H * 0.62;
+    var d = 'M-12,' + yTop, i;
+    for (i = 0; i < swags; i++) {
+      d += ' Q' + (i * seg + seg / 2).toFixed(1) + ',' + yCtl.toFixed(1) + ' ' + ((i + 1) * seg).toFixed(1) + ',' + yEnd;
+    }
+    var r = W <= 520 ? 3.6 : (H <= 34 ? 3.8 : 4.8);
+    var rnd = winterRnd(20271231);
+    var bulbs = [], ts = [0.14, 0.33, 0.52, 0.70, 0.87], k = 0;
+    for (i = 0; i < swags; i++) {
+      for (var j = 0; j < ts.length; j++) {
+        var p = winterQuad(i * seg, yTop, i * seg + seg / 2, yCtl, (i + 1) * seg, yEnd, ts[j]);
+        bulbs.push(winterBulb(p[0], p[1], W_LIGHTS[k % W_LIGHTS.length], r, rnd() * 3.0));
+        k++;
+      }
+    }
+    return '<svg class="w-garland" id="wGarland" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H +
+      '" style="width:100%;height:' + H + 'px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="' + d + '" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>' +
+      bulbs.join('') + '</svg>';
+  }
+
+  /* 카드·박스 위쪽 미니 겨울 조명 줄 (실제 너비에 1:1 로 그린다) */
+  function winterMiniStrandHtml(w) {
+    var h = 16, dips = Math.max(1, Math.round(w / 105)), seg = w / dips, yTop = 2, yCtl = 11, yEnd = 2;
+    var d = 'M-2,' + yTop, i;
+    for (i = 0; i < dips; i++) {
+      d += ' Q' + (i * seg + seg / 2).toFixed(1) + ',' + yCtl + ' ' + ((i + 1) * seg).toFixed(1) + ',' + yEnd;
+    }
+    var count = Math.max(3, Math.round(w / 30));
+    var r = 2.9, rnd = winterRnd(Math.round(w) * 7919 + 31), bulbs = [];
+    for (i = 0; i < count; i++) {
+      var g = (i + 0.5) / count * dips, di = Math.min(dips - 1, Math.floor(g)), lt = g - di;
+      var p = winterQuad(di * seg, yTop, di * seg + seg / 2, yCtl, (di + 1) * seg, yEnd, lt);
+      bulbs.push(winterBulb(p[0], p[1], W_LIGHTS[i % W_LIGHTS.length], r, rnd() * 3.2));
+    }
+    return '<svg class="w-mini" viewBox="0 -2 ' + w + ' ' + (h + 4) + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="' + d + '" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+      bulbs.join('') + '</svg>';
+  }
+
+  /* 소복하게 쌓인 눈 캡: rise=요소 위로 솟은 높이, drop=요소 안쪽으로 내려온 높이 (viewBox 높이 = rise+drop) */
+  function winterCapSvg(w, rise, drop, seed) {
+    w = Math.max(48, Math.round(w)); rise = rise || 12; drop = drop || 8;
+    var H = rise + drop, base = rise;
+    var rnd = winterRnd((seed || 1) * 131 + w + rise * 7 + drop * 13);
+    var n = Math.max(3, Math.round(w / 34)), step = (w - 8) / n, i, puffs = '';
+    for (i = 0; i < n; i++) {
+      var cx = 4 + step * (i + 0.5) + (rnd() - 0.5) * step * 0.22;
+      var r = Math.min(rise * 0.95, Math.max(3.2, step * (0.34 + rnd() * 0.16)));
+      if (i === 0 || i === n - 1) r = Math.min(r, rise * 0.74);
+      var cy = base - r * 0.35 + (rnd() - 0.5) * 1.2;
+      if (cy - r < 0.8) cy = 0.8 + r;
+      puffs += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '"/>';
+    }
+    var segs = Math.max(2, Math.round(w / 48)), dips = [], xa, xb;
+    var d = 'M2,' + (base - 1) + ' L' + (w - 2) + ',' + (base - 1) + ' L' + (w - 2) + ',' + (base + drop * 0.32).toFixed(1);
+    for (i = 0; i < segs; i++) dips.push(base + drop * (0.58 + rnd() * 0.32));
+    for (i = segs - 1; i >= 0; i--) {
+      xa = 2 + (w - 4) * ((i + 1) / segs); xb = 2 + (w - 4) * (i / segs);
+      d += ' Q' + ((xa + xb) / 2).toFixed(1) + ',' + dips[i].toFixed(1) + ' ' + xb.toFixed(1) + ',' + (base + drop * 0.32).toFixed(1);
+    }
+    d += ' Z';
+    var sh = 'M4,' + (base + drop * 0.32).toFixed(1);
+    for (i = 0; i < segs; i++) {
+      xa = 4 + (w - 8) * (i / segs); xb = 4 + (w - 8) * ((i + 1) / segs);
+      sh += ' Q' + ((xa + xb) / 2).toFixed(1) + ',' + (dips[i] + 0.7).toFixed(1) + ' ' + xb.toFixed(1) + ',' + (base + drop * 0.32).toFixed(1);
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<g fill="#ffffff">' + puffs + '<path d="' + d + '"/></g>' +
+      '<path d="' + sh + '" fill="none" stroke="#c7e8fb" stroke-width="' + Math.max(1, Math.min(1.6, drop * 0.2)).toFixed(1) +
+      '" stroke-linecap="round" opacity="0.9"/></svg>';
+  }
+
+  /* 배경: 떨어지는 눈송이 결정 + 동그란 함박눈 + 보케 (개수·위치는 시드 고정) */
+  function winterBgHtml() {
+    var rnd = winterRnd(20271230), out = '', i;
+    var bcols = ['rgba(255,255,255,0.50)', 'rgba(186,230,253,0.34)', 'rgba(167,243,208,0.24)'];
+    for (i = 0; i < 9; i++) {
+      var bx = 2 + rnd() * 94, by = 4 + rnd() * 88, bs = 70 + rnd() * 85;
+      out += '<span class="w-bk" style="left:' + bx.toFixed(1) + '%;top:' + by.toFixed(1) + '%;width:' + bs.toFixed(0) +
+        'px;height:' + bs.toFixed(0) + 'px;background:' + bcols[i % 3] + ';animation-delay:-' + (i * 0.9).toFixed(1) + 's"></span>';
+    }
+    for (i = 0; i < 46; i++) {
+      var x = rnd() * 100, dur = 24 + rnd() * 30, del = -(rnd() * dur), sway = rnd() * 70 - 35;
+      var ytop = 5 + rnd() * 88, op = 0.5 + rnd() * 0.42;
+      if (i % 2 === 0) {
+        var sz = 9 + rnd() * 13, col = ['#ffffff', '#e0f2fe', '#cffafe'][i % 3];
+        out += '<span class="w-flake" style="left:' + x.toFixed(1) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) +
+          'px;opacity:' + op.toFixed(2) + ';color:' + col + ';--wd:' + dur.toFixed(1) + 's;--wdel:' + del.toFixed(1) + 's;--wsway:' +
+          sway.toFixed(0) + 'px;--wtop:' + ytop.toFixed(0) + 'vh">' + W_FLAKE_SVG + '</span>';
+      } else {
+        var ds = 4 + rnd() * 6;
+        out += '<span class="w-dot" style="left:' + x.toFixed(1) + '%;width:' + ds.toFixed(1) + 'px;height:' + ds.toFixed(1) +
+          'px;opacity:' + op.toFixed(2) + ';--wd:' + dur.toFixed(1) + 's;--wdel:' + del.toFixed(1) + 's;--wsway:' +
+          sway.toFixed(0) + 'px;--wtop:' + ytop.toFixed(0) + 'vh"></span>';
+      }
+    }
+    return out;
+  }
+
+  /* 화면 크기에 맞춘 눈 캡·미니 조명 줄 높이/여백 */
+  function winterMetrics() {
+    var W = window.innerWidth, H = window.innerHeight;
+    if (W <= 960) return { gh: 40, box: [4, 8], card: [12, 8], fb: [6, 6] };
+    if (H <= 679) return { gh: 30, box: [4, 4], card: [12, 8], fb: [5, 5] };
+    if (H <= 819) return { gh: 36, box: [4, 5], card: [12, 8], fb: [5, 5] };
+    return { gh: 48, box: [4, 8], card: [12, 8], fb: [6, 6] };
+  }
+
+  /* 화면 크기에 맞춰 가랜드·미니 조명 줄·눈 캡을 다시 그린다(리사이즈에도 안 깨지게) */
+  function winterLayout() {
+    if (!WINTER.on) return;
+    var W = window.innerWidth, m = winterMetrics();
+    var old = document.getElementById('wGarland');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = document.createElement('div');
+    wrap.innerHTML = winterGarlandHtml(W, m.gh);
+    document.body.appendChild(wrap.firstElementChild);
+
+    ['calCard', 'doneCard', 'cheerCard'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var cap = el.querySelector('.w-cap');
+      if (cap) cap.innerHTML = winterCapSvg(Math.max(120, el.clientWidth - 28), m.box[0], m.box[1], id.length + 11);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (el, idx) {
+      var cap = el.querySelector('.w-cap');
+      if (cap) cap.innerHTML = winterCapSvg(Math.max(120, el.clientWidth - 12), m.card[0], m.card[1], idx + 21);
+    });
+    var fb = document.getElementById('friendsBtn');
+    if (fb) {
+      var fcap = fb.querySelector('.w-cap');
+      if (fcap) fcap.innerHTML = winterCapSvg(Math.max(120, fb.clientWidth - 28), m.fb[0], m.fb[1], 33);
+    }
+
+    var boxes = [document.getElementById('calCard'), document.getElementById('doneCard'), document.getElementById('cheerCard')]
+      .filter(Boolean)
+      .concat(Array.prototype.slice.call(document.querySelectorAll('.card')));
+    boxes.forEach(function (el) {
+      var s = el.querySelector('.w-mini');
+      if (s) s.parentNode.removeChild(s);
+      var cw = Math.max(80, Math.round(el.clientWidth * 0.86));
+      var tmp = document.createElement('div');
+      tmp.innerHTML = winterMiniStrandHtml(cw);
+      el.appendChild(tmp.firstElementChild);
+    });
+  }
+
+  function initWinterTheme() {
+    if (!WINTER_THEME || WINTER.on) return;
+    WINTER.on = true;
+    document.body.classList.add('theme-winter');
+
+    /* 1) 배경 눈송이·함박눈·보케 (z-index:0 — 카드·글씨·버튼 뒤) */
+    var layer = document.createElement('div');
+    layer.className = 'w-bg';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = winterBgHtml();
+    document.body.insertBefore(layer, document.body.firstChild);
+
+    /* 2) 하단 소복한 눈 언덕 */
+    var hills = document.createElement('div');
+    hills.className = 'w-hills';
+    hills.setAttribute('aria-hidden', 'true');
+    hills.innerHTML = '<svg viewBox="0 0 1180 84" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M0,56 Q190,14 390,48 T800,38 T1180,52 L1180,84 L0,84 Z" fill="#ffffff" opacity="0.66"/>' +
+      '<path d="M0,68 Q250,34 540,64 T1180,58 L1180,84 L0,84 Z" fill="#ffffff" opacity="0.95"/></svg>';
+    document.body.appendChild(hills);
+
+    /* 3) 큰·작은 눈사람 + 눈 덮인 소나무 (z-index:2 — #app 카드·버튼 뒤, 글씨 절대 안 가림) */
+    function addDeco(cls, svg) {
+      var d = document.createElement('div');
+      d.className = cls;
+      d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = svg;
+      document.body.appendChild(d);
+    }
+    addDeco('w-pine-l', W_PINE_SVG);
+    addDeco('w-snowman-l', W_SNOWMAN_BIG_SVG);
+    addDeco('w-pine-r', W_PINE_SVG);
+    addDeco('w-snowman-r', W_SNOWMAN_SMALL_SVG);
+
+    /* 4) 사이드바 박스 3개 + 가족 카드 4장: 소복한 눈 캡 */
+    ['calCard', 'doneCard', 'cheerCard'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var c = document.createElement('span');
+      c.className = 'w-cap';
+      c.setAttribute('aria-hidden', 'true');
+      el.appendChild(c);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (card) {
+      var c = document.createElement('span');
+      c.className = 'w-cap';
+      c.setAttribute('aria-hidden', 'true');
+      card.appendChild(c);
+    });
+
+    /* 5) 친구들 버튼 위쪽 눈 캡 (빈 span — 버튼 textContent 는 '친구들 포켓몬 보러가기' 그대로) */
+    var fb = document.getElementById('friendsBtn');
+    if (fb) {
+      var fc = document.createElement('span');
+      fc.className = 'w-cap';
+      fc.setAttribute('aria-hidden', 'true');
+      fb.appendChild(fc);
+    }
+
+    /* 6) 날짜 위 ❄️ HAPPY NEW YEAR 배지 (나이·초딩·크리스마스 문구 없음) */
+    var dl = document.querySelector('.dateline .dl-text');
+    if (dl && !dl.querySelector('.w-badge')) {
+      var tag = document.createElement('span');
+      tag.className = 'w-badge';
+      tag.textContent = '❄️ HAPPY NEW YEAR';
+      dl.insertBefore(tag, dl.firstChild);
+    }
+
+    winterLayout();
+    window.addEventListener('resize', function () {
+      clearTimeout(WINTER.timer);
+      WINTER.timer = setTimeout(winterLayout, 140);
+    });
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     /* 서버를 보기 전 로컬에 이미 기록이 있었는지 기억해 둔다(새 기기 판단용) */
@@ -5085,6 +5625,7 @@
     MEMBERS.forEach(function (m) { refreshMember(m); });
     refreshSide();
     if (XMAS_THEME) initXmasTheme();
+    if (WINTER_THEME) initWinterTheme();
     renderWeather(null);
     loadWeather();
     /* 응원: 이 기기에 쌓인 것을 먼저 그리고, 공용 행은 서버에서 읽어 온다 */
@@ -5320,6 +5861,28 @@
                tag: (document.querySelector('.xmas-tag') || {}).textContent || null,
                cal25: document.querySelectorAll('#calGrid .cal-day.xmas-25').length,
                calMonth: (document.getElementById('calMonth') || {}).textContent || null };
+    },
+    winter: function () {
+      var g = document.getElementById('wGarland');
+      var layer = document.querySelector('.w-bg');
+      var rect = function (sel) { var e = document.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
+      var b = rect('.w-snowman-l'), s = rect('.w-snowman-r');
+      return { theme: WINTER_THEME, on: WINTER.on, body: document.body.classList.contains('theme-winter'),
+               xmasBody: document.body.classList.contains('theme-xmas'), xmasFlag: XMAS_THEME,
+               garland: !!g, garlandH: g ? Math.round(g.getBoundingClientRect().height) : 0,
+               flakes: document.querySelectorAll('.w-bg .w-flake, .w-bg .w-dot').length,
+               bgZ: layer ? getComputedStyle(layer).zIndex : null,
+               bulbs: document.querySelectorAll('.wb').length,
+               strands: document.querySelectorAll('.w-mini').length,
+               caps: document.querySelectorAll('.w-cap').length,
+               capBoxes: ['calCard', 'doneCard', 'cheerCard'].filter(function (id) {
+                 var el = document.getElementById(id); return !!(el && el.querySelector('.w-cap')); }).length,
+               badge: (document.querySelector('.w-badge') || {}).textContent || null,
+               cal25: document.querySelectorAll('#calGrid .cal-day.xmas-25').length,
+               calTree: document.querySelectorAll('#calGrid .xmas-cal-tree').length,
+               snowmanL: b ? { w: Math.round(b.width), h: Math.round(b.height), left: Math.round(b.left), top: Math.round(b.top), bottom: Math.round(b.bottom) } : null,
+               snowmanR: s ? { w: Math.round(s.width), h: Math.round(s.height), right: Math.round(window.innerWidth - s.right), top: Math.round(s.top), bottom: Math.round(s.bottom) } : null,
+               trees: document.querySelectorAll('.w-pine-l, .w-pine-r').length };
     },
     openFriends: function () { openFriends(); },
     closeFriends: function () { closeFriends(); },
